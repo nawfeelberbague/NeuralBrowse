@@ -1,6 +1,4 @@
-<<<<<<< HEAD
-Project of NAwfel, details to be added later ...
-=======
+
 # AI Web Assistant Browser Extension
 
 A comprehensive AI-powered browser extension for web task automation and knowledge management, built on top of the existing llm_scrapper project.
@@ -243,4 +241,7 @@ This project extends the original llm_scrapper with additional browser extension
 - [ ] Plugin marketplace
 - [ ] Offline mode support
 - [ ] Advanced analytics dashboard
->>>>>>> 18552f6 (improvemment)
+
+
+# Presentation:
+- please check /report to find a short presentation of my application.

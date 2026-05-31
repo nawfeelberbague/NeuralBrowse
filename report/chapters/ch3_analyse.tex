@@ -1,0 +1,158 @@
+% chapters/ch3_analyse.tex
+% ============================================================
+%  CHAPITRE 3 -- ANALYSE ET SPECIFICATION DES BESOINS
+% ============================================================
+\chapter{Analyse et Specification des Besoins}
+\label{chap:analyse}
+
+\section{Besoins Fonctionnels}
+
+L'analyse du code source de NeuralBrowse (\texttt{backend/app.py}, \texttt{extension/background.js}, \texttt{extension/contentScript.js}) permet d'identifier les besoins fonctionnels suivants, regroupes par domaine :
+
+\subsection{Gestion des Utilisateurs}
+\begin{enumerate}[leftmargin=*,label=\textbf{BF\arabic*.}]
+  \item L'utilisateur doit pouvoir \textbf{creer un compte} avec email et mot de passe.
+  \item L'utilisateur doit pouvoir \textbf{se connecter} et recevoir un token JWT valable 7 jours.
+  \item Le systeme doit \textbf{verifier la validite du token} a chaque requete protegee.
+  \item L'utilisateur doit pouvoir \textbf{consulter et modifier ses preferences} (couleurs de surlignage, de colorisation, epaisseur de bordure).
+\end{enumerate}
+
+\subsection{Taches IA sur le Contenu Web}
+\begin{enumerate}[leftmargin=*,label=\textbf{BF\arabic*.},resume]
+  \item Le systeme doit proposer \textbf{9 taches IA} executables depuis la Toolbar, le menu contextuel ou la popup : resume, explication, traduction, surlignage, colorisation, suppression d'elements, extraction d'information, annotation, et prompt personnalise.
+  \item Les taches doivent etre accessibles \textbf{sur le texte selectionne} ou \textbf{sur le contenu complet de la page}.
+  \item Les resultats de chaque tache (resumes, traductions) doivent etre \textbf{persistes en base de donnees}.
+\end{enumerate}
+
+\subsection{Persistance des Modifications de Page}
+\begin{enumerate}[leftmargin=*,label=\textbf{BF\arabic*.},resume]
+  \item Apres chaque modification du DOM (surlignage, colorisation, suppression), le systeme doit \textbf{sauvegarder l'etat complet de la page} (HTML + liste des effets appliques).
+  \item Lors de la prochaine visite de la page, le systeme doit \textbf{detecter et re-appliquer} les effets sauvegardes.
+  \item L'utilisateur doit pouvoir \textbf{consulter le snapshot HTML} d'une page sauvegardee depuis le tableau de bord.
+\end{enumerate}
+
+\subsection{Gestion Documentaire et RAG}
+\begin{enumerate}[leftmargin=*,label=\textbf{BF\arabic*.},resume]
+  \item L'utilisateur doit pouvoir \textbf{uploader des documents} personnels (texte brut, CV, profil).
+  \item L'upload doit declencher une \textbf{extraction automatique de champs} (nom, email, telephone, adresse, experience, formation).
+  \item L'utilisateur doit pouvoir \textbf{interroger ses documents} en langage naturel et obtenir une reponse.
+  \item Le systeme doit \textbf{classer les documents par pertinence} et retourner les 3 plus pertinents.
+\end{enumerate}
+
+\subsection{Automatisation de Formulaires}
+\begin{enumerate}[leftmargin=*,label=\textbf{BF\arabic*.},resume]
+  \item Le systeme doit pouvoir \textbf{detecter les champs d'un formulaire} web et retourner leurs selecteurs CSS.
+  \item Le systeme doit \textbf{mapper les champs du formulaire} avec les valeurs des documents utilisateur via RAG.
+  \item Chaque mapping doit etre associe a un \textbf{score de confiance} (0.0 a 1.0).
+  \item Les tentatives de remplissage doivent etre \textbf{enregistrees dans un journal d'automatisation}.
+\end{enumerate}
+
+\subsection{Annotations d'Images}
+\begin{enumerate}[leftmargin=*,label=\textbf{BF\arabic*.},resume]
+  \item L'utilisateur doit pouvoir \textbf{sauvegarder ou annoter une image} via le menu contextuel (clic-droit sur image).
+  \item Les metadonnees de l'image (URL, dimensions, alt-text, XPath, selecteur CSS, texte contextuel) doivent etre \textbf{persistees en base de donnees}.
+  \item L'utilisateur doit pouvoir \textbf{consulter toutes ses images sauvegardees} depuis le tableau de bord.
+\end{enumerate}
+
+\section{Besoins Non-Fonctionnels}
+
+\begin{table}[H]
+\centering
+\caption{Besoins non-fonctionnels de NeuralBrowse}
+\label{tab:bnf}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{LXL}
+\toprule
+\textbf{Critere}      & \textbf{Description}                                        & \textbf{Cible} \\
+\midrule
+Performance           & Latence de reponse du backend (Groq inclus)                 & $< 3$\,s \\
+Compatibilite         & Navigateurs cibles                                          & Chrome, Edge, Firefox \\
+Securite              & Algorithme de hachage et duree du token                     & bcrypt + JWT 7 jours \\
+Isolation             & Interface injectee isolee du contexte de la page            & Shadow DOM \\
+Persistance           & Donnees retrouvees apres fermeture du navigateur            & SQLite \\
+Extensibilite         & Ajout d'une nouvelle tache IA sans refactoriser le backend  & Module \texttt{tools/} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Diagramme des Cas d'Utilisation}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+  actor/.style={draw,ellipse,minimum width=2.6cm,minimum height=1.1cm,
+    fill=accentblue!15,font=\small\bfseries,align=center},
+  usecase/.style={draw,rounded rectangle,minimum width=5.4cm,minimum height=0.85cm,
+    fill=primaryblue!10,font=\small,align=center,text=primaryblue!90},
+  >=Stealth
+]
+%% Actor
+\node[actor] (user) at (0, -3.5) {Utilisateur\\Authentifie};
+
+%% Use cases
+\node[usecase] (uc1) at (8,  1.0) {Inscrire / Se Connecter};
+\node[usecase] (uc2) at (8, -0.5) {Executer une Tache IA sur la Page};
+\node[usecase] (uc3) at (8, -2.0) {Modifier les Preferences de Style};
+\node[usecase] (uc4) at (8, -3.5) {Uploader un Document (RAG)};
+\node[usecase] (uc5) at (8, -5.0) {Interroger ses Documents en NLP};
+\node[usecase] (uc6) at (8, -6.5) {Remplir Formulaire Automatiquement};
+\node[usecase] (uc7) at (8, -8.0) {Sauvegarder / Annoter une Image};
+\node[usecase] (uc8) at (8, -9.5) {Consulter Historique et Snapshots};
+
+%% Arrows
+\foreach \uc in {uc1,uc2,uc3,uc4,uc5,uc6,uc7,uc8}
+  \draw[->] (user) -- (\uc);
+
+%% System boundary
+\begin{scope}[on background layer]
+  \node[draw=primaryblue,dashed,rounded corners=8pt,
+    fit=(uc1)(uc2)(uc3)(uc4)(uc5)(uc6)(uc7)(uc8),
+    inner sep=14pt,fill=primaryblue!2,
+    label={[font=\small\bfseries,text=primaryblue]above:NeuralBrowse --- Extension \& Backend}]{};
+\end{scope}
+\end{tikzpicture}
+}
+\caption{Diagramme des cas d'utilisation de NeuralBrowse}
+\label{fig:use_case}
+\end{figure}
+
+\section{Inventaire des Endpoints REST}
+
+\begin{table}[H]
+\centering
+\caption{Endpoints REST du backend NeuralBrowse (\texttt{backend/app.py})}
+\label{tab:api_routes}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{cLL}
+\toprule
+\textbf{Methode} & \textbf{Route} & \textbf{Description} \\
+\midrule
+POST & \texttt{/api/users/register}             & Inscription --- cree un User + retourne un token JWT \\
+POST & \texttt{/api/users/login}                & Connexion --- verifie email/bcrypt + retourne un token JWT \\
+GET  & \texttt{/api/users/verify}               & Valide le token JWT courant \\
+POST & \texttt{/api/tasks}                      & Execute une des 9 taches IA (TaskEngine) \\
+POST & \texttt{/api/save-effects}               & Sauvegarde snapshot HTML + effets DOM en base \\
+GET  & \texttt{/api/user/effects}               & Liste des snapshots et effets de l'utilisateur \\
+GET  & \texttt{/api/summaries}                  & Liste des resumes/traductions/explications \\
+GET  & \texttt{/api/history}                    & Timeline unifiee (effets + resumes + images) \\
+GET  & \texttt{/api/page-snapshot}              & Sert le HTML snapshot d'une URL avec effets re-injectes \\
+GET  & \texttt{/api/page-snapshot/check}        & Verifie si un snapshot existe pour une URL \\
+GET  & \texttt{/api/user/preferences}           & Preferences de style de l'utilisateur \\
+PUT  & \texttt{/api/user/preferences}           & Mise a jour des preferences de style \\
+POST & \texttt{/api/rag/upload}                 & Upload document + extraction automatique de champs \\
+POST & \texttt{/api/rag/query}                  & Requete RAG en langage naturel \\
+GET  & \texttt{/api/rag/fields}                 & Champs extraits et mappings de l'utilisateur \\
+POST & \texttt{/api/automation/extract-fields}  & Detection des champs d'un formulaire web \\
+POST & \texttt{/api/automation/fill-form}       & Remplissage automatique par inference LLM + RAG \\
+GET  & \texttt{/api/field-mappings}             & Liste des mappings champ/valeur de l'utilisateur \\
+POST & \texttt{/api/field-mappings}             & Sauvegarde ou mise a jour d'un mapping \\
+DELETE & \texttt{/api/field-mappings/\{id\}}   & Suppression d'un mapping \\
+GET  & \texttt{/api/automation/logs}            & Journal des tentatives d'automatisation \\
+POST & \texttt{/api/image-annotations}          & Sauvegarde d'une image annotee \\
+GET  & \texttt{/api/image-annotations}          & Liste des images sauvegardees \\
+DELETE & \texttt{/api/image-annotations/\{id\}} & Suppression d'une annotation d'image \\
+GET  & \texttt{/api/health}                     & Verification de l'etat du serveur \\
+\bottomrule
+\end{tabularx}
+\end{table}

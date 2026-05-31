@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuralBrowse — Sign In</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 340px;
+      min-height: 260px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #050510;
+      color: #e8e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px;
+      gap: 0;
+    }
+    .logo {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p {
+      color: #7878a0;
+      font-size: 0.84rem;
+      margin-bottom: 22px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+      margin-bottom: 10px;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(99,102,241,0.5); }
+    .waiting {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .waiting.show { display: flex; }
+    .spinner {
+      width: 24px; height: 24px;
+      border: 2px solid rgba(99,102,241,0.25);
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .waiting-text { font-size: 0.82rem; color: #7878a0; }
+    .footer { font-size: 0.73rem; color: #4a4a6a; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="logo">⬡</div>
+  <h2>NeuralBrowse</h2>
+  <p>Sign in or create an account on the<br>NeuralBrowse web app to use the extension.</p>
+  <button class="btn" id="openBtn">Open Sign In Page</button>
+  <div class="waiting" id="waiting">
+    <div class="spinner"></div>
+    <span class="waiting-text">Waiting for login to complete…</span>
+  </div>
+  <div class="footer">After signing in, this popup will update automatically.</div>
+
+  <script>
+    document.getElementById('openBtn').addEventListener('click', () => {
+      chrome.tabs.create({ url: `http://localhost:8001?ext=1&extId=${chrome.runtime.id}` });
+      document.getElementById('openBtn').style.display = 'none';
+      document.getElementById('waiting').classList.add('show');
+      // Poll storage for token written by web page
+      const interval = setInterval(() => {
+        chrome.storage.local.get(['authToken', 'user'], (result) => {
+          if (result.authToken && result.user) {
+            clearInterval(interval);
+            window.close();
+          }
+        });
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

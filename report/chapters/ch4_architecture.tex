@@ -1,0 +1,306 @@
+% chapters/ch4_architecture.tex
+% ============================================================
+%  CHAPITRE 4 -- ARCHITECTURE ET CONCEPTION
+% ============================================================
+\chapter{Architecture et Conception}
+\label{chap:archi}
+
+\section{Architecture Generale}
+
+NeuralBrowse est organise en trois couches distinctes qui communiquent entre elles selon un flux unidirectionnel strict impose par Manifest V3.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+  layer/.style={rectangle,rounded corners=8pt,draw=#1,fill=#1!10,
+    minimum width=16cm,minimum height=2.2cm,align=center,font=\small\bfseries},
+  mod/.style={rectangle,rounded corners=5pt,draw=#1!70,fill=#1!15,
+    minimum width=3.2cm,minimum height=1.2cm,align=center,font=\small},
+  arr/.style={-{Stealth[length=3pt]},thick,gray!60},
+  lbl/.style={font=\scriptsize\itshape,fill=white,inner sep=1.5pt}
+]
+
+%% Layer 1 - Extension
+\node[mod=orange] (popup)   at (0,   4.5) {Popup\\{\tiny popup.html/js}};
+\node[mod=orange] (auth)    at (3.5, 4.5) {Auth Page\\{\tiny auth/}};
+\node[mod=orange] (bg)      at (7.0, 4.5) {Service Worker\\{\tiny background.js}};
+\node[mod=orange] (cs)      at (10.5,4.5) {Content Script\\{\tiny contentScript.js}};
+\node[mod=orange] (ui)      at (14.0,4.5) {Injected UI\\{\tiny Toolbar + SidePanel}};
+
+%% Layer 2 - Backend
+\node[mod=primaryblue] (fastapi) at (0,   1.5) {FastAPI Routes\\{\tiny app.py}};
+\node[mod=primaryblue] (authmod) at (3.5, 1.5) {Auth Module\\{\tiny auth.py}};
+\node[mod=primaryblue] (engine)  at (7.0, 1.5) {TaskEngine\\{\tiny 9 handlers}};
+\node[mod=primaryblue] (rag)     at (10.5,1.5) {RAG Module\\{\tiny rag/query,upload}};
+\node[mod=primaryblue] (automod) at (14.0,1.5) {Automation\\{\tiny fill-form}};
+
+%% Layer 3 - Storage + LLM
+\node[mod=gray]      (db)      at (3.5, -1.5) {SQLite\\{\tiny ai\_assistant.db}};
+\node[mod=softgreen] (groq)    at (7.0, -1.5) {Groq API\\{\tiny llama3-70b-8192}};
+\node[mod=softgreen] (tools)   at (10.5,-1.5) {Tools (17)\\{\tiny tools/}};
+
+%% Arrows Layer 1 -> Layer 2 (via Service Worker)
+\draw[arr] (popup) -- node[lbl,right]{REST+JWT} (fastapi);
+\draw[arr,<->] (bg) -- node[lbl,right]{fetch()} (fastapi);
+\draw[arr] (cs) -- node[lbl,right]{message} (bg);
+\draw[arr] (ui) -- (cs);
+
+%% Arrows Layer 2 -> Layer 3
+\draw[arr] (fastapi) -- (authmod);
+\draw[arr] (fastapi) -- (engine);
+\draw[arr] (fastapi) -- (rag);
+\draw[arr] (fastapi) -- (automod);
+\draw[arr] (fastapi) -- (db);
+\draw[arr] (engine) -- (groq);
+\draw[arr] (engine) -- (tools);
+\draw[arr] (rag)    -- (groq);
+\draw[arr] (rag)    -- (db);
+\draw[arr] (automod)-- (db);
+
+%% Layer backgrounds
+\begin{scope}[on background layer]
+  \node[draw=orange,dashed,rounded corners,
+    fit=(popup)(auth)(bg)(cs)(ui),inner sep=8pt,fill=orange!3,
+    label={[font=\footnotesize\bfseries,text=orange!80]left:Extension MV3}]{};
+  \node[draw=primaryblue,dashed,rounded corners,
+    fit=(fastapi)(authmod)(engine)(rag)(automod),inner sep=8pt,fill=primaryblue!3,
+    label={[font=\footnotesize\bfseries,text=primaryblue]left:Backend FastAPI}]{};
+  \node[draw=gray,dashed,rounded corners,
+    fit=(db)(groq)(tools),inner sep=8pt,fill=gray!3,
+    label={[font=\footnotesize\bfseries,text=gray!80]left:Persistance \& LLM}]{};
+\end{scope}
+\end{tikzpicture}
+}
+\caption{Architecture generale de NeuralBrowse (trois couches)}
+\label{fig:architecture}
+\end{figure}
+
+\section{Le TaskEngine}
+
+Le \texttt{TaskEngine} est le composant central du backend. Il est instancie une seule fois au demarrage de FastAPI et maintient un registre de 9 handlers asynchrones. Chaque handler recoit un objet \texttt{TaskRequest} (action, content, url, context, selectedText) et retourne un dictionnaire de resultat.
+
+\begin{table}[H]
+\centering
+\caption{Les 9 handlers du TaskEngine et leur role}
+\label{tab:handlers}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{LLX}
+\toprule
+\textbf{Action} & \textbf{Handler} & \textbf{Description} \\
+\midrule
+\texttt{summarize}       & \texttt{handle\_summarize}       & Resume le contenu HTML/texte via Groq \\
+\texttt{explain}         & \texttt{handle\_explain}         & Explique un terme ou passage selectionne \\
+\texttt{translate}       & \texttt{handle\_translate}       & Traduit vers la langue cible (defaut : Francais) \\
+\texttt{highlight}       & \texttt{handle\_highlight}       & Identifie les mots-cles et retourne leurs selecteurs \\
+\texttt{colorize}        & \texttt{handle\_colorize}        & Colorise des elements selon les preferences utilisateur \\
+\texttt{remove\_elements}& \texttt{handle\_remove\_elements}& Retourne des selecteurs CSS d'elements a supprimer \\
+\texttt{extract\_info}   & \texttt{handle\_extract\_info}   & Extrait information structuree depuis le contenu \\
+\texttt{annotate}        & \texttt{handle\_annotate}        & Ajoute une annotation associee a un element \\
+\texttt{custom\_prompt}  & \texttt{handle\_custom\_prompt}  & Extrait l'intention du prompt libre puis dispatche \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Menu Contextuel du Service Worker}
+
+Le Service Worker (\texttt{background.js}) cree 9 entrees dans le menu contextuel du navigateur a l'installation de l'extension. Chaque entree est accessible selon le contexte (selection de texte, clic sur page, clic sur image) :
+
+\begin{table}[H]
+\centering
+\caption{Entrees du menu contextuel de NeuralBrowse}
+\label{tab:context_menu}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{LLX}
+\toprule
+\textbf{ID Menu}      & \textbf{Contexte}          & \textbf{Action declenchee} \\
+\midrule
+\texttt{colorize}     & selection, page            & Tache \texttt{colorize} sur le texte \\
+\texttt{highlight}    & selection, page            & Tache \texttt{highlight} \\
+\texttt{annotate}     & selection                  & Tache \texttt{annotate} sur la selection \\
+\texttt{translate}    & selection                  & Tache \texttt{translate} \\
+\texttt{explain}      & selection                  & Tache \texttt{explain} \\
+\texttt{summarize}    & page                       & Tache \texttt{summarize} sur la page entiere \\
+\texttt{save-pdf}     & page                       & Declenchement de l'impression PDF \\
+\texttt{annotate-image} & image                    & Boite de dialogue d'annotation d'image \\
+\texttt{store-image}  & image                      & Sauvegarde silencieuse + toast de confirmation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Modele de Donnees (Conception de la Base de Donnees)}
+
+La base de donnees SQLite est definie par 9 modeles SQLAlchemy dans \texttt{backend/models.py}. Chaque entite utilise un UUID v4 comme cle primaire generee automatiquement.
+
+\subsection{Diagramme Entite-Association}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+  entity/.style={rectangle,draw=primaryblue,fill=accentblue!10,rounded corners=4pt,
+    minimum width=3.8cm,font=\small\bfseries,align=center},
+  attr/.style={font=\tiny,align=left},
+  rel/.style={-,thick,gray!60},
+  card/.style={font=\scriptsize\itshape,fill=white,inner sep=1pt}
+]
+
+%% User (center)
+\node[entity,minimum height=2.2cm] (user) at (7, 0) {
+  \underline{users}\\[4pt]
+  \scriptsize user\_id (PK, UUID)\\
+  \scriptsize email (UNIQUE)\\
+  \scriptsize password\_hash\\
+  \scriptsize subscription\_type\\
+  \scriptsize created\_at, last\_login
+};
+
+%% Summaries
+\node[entity,minimum height=1.8cm] (sum) at (0, 4) {
+  \underline{summaries}\\[4pt]
+  \scriptsize summary\_id (PK)\\
+  \scriptsize user\_id (FK)\\
+  \scriptsize page\_url, task\_type\\
+  \scriptsize content, language\\
+  \scriptsize created\_at
+};
+
+%% Page Effects
+\node[entity,minimum height=1.8cm] (pe) at (7, 4.5) {
+  \underline{page\_effects}\\[4pt]
+  \scriptsize effect\_id (PK)\\
+  \scriptsize user\_id (FK)\\
+  \scriptsize page\_url, page\_content\\
+  \scriptsize created\_ids (JSON)\\
+  \scriptsize effects (JSON)
+};
+
+%% Annotations
+\node[entity,minimum height=1.8cm] (ann) at (14, 4) {
+  \underline{annotations}\\[4pt]
+  \scriptsize annotation\_id (PK)\\
+  \scriptsize user\_id (FK)\\
+  \scriptsize page\_url\\
+  \scriptsize element\_selector\\
+  \scriptsize annotation\_text
+};
+
+%% Image Annotations
+\node[entity,minimum height=2.2cm] (img) at (0, -4) {
+  \underline{image\_annotations}\\[4pt]
+  \scriptsize annotation\_id (PK)\\
+  \scriptsize user\_id (FK)\\
+  \scriptsize page\_url, image\_url\\
+  \scriptsize image\_alt, image\_width\\
+  \scriptsize annotation\_text, tags (JSON)\\
+  \scriptsize xpath, css\_selector
+};
+
+%% User Documents
+\node[entity,minimum height=1.8cm] (doc) at (7, -4.5) {
+  \underline{user\_documents}\\[4pt]
+  \scriptsize document\_id (PK)\\
+  \scriptsize user\_id (FK)\\
+  \scriptsize title, content, document\_type\\
+  \scriptsize tags (JSON)
+};
+
+%% Form Field Mappings
+\node[entity,minimum height=2cm] (ffm) at (14, -4) {
+  \underline{form\_field\_mappings}\\[4pt]
+  \scriptsize mapping\_id (PK)\\
+  \scriptsize user\_id (FK)\\
+  \scriptsize field\_name, field\_value\\
+  \scriptsize field\_type\\
+  \scriptsize confidence\_score
+};
+
+%% User Preferences
+\node[entity,minimum height=2cm] (pref) at (0, 0) {
+  \underline{user\_preferences}\\[4pt]
+  \scriptsize preference\_id (PK)\\
+  \scriptsize user\_id (FK, UNIQUE)\\
+  \scriptsize highlight\_color\\
+  \scriptsize colorize\_color\\
+  \scriptsize colorize\_font\_size
+};
+
+%% Automation Logs
+\node[entity,minimum height=2cm] (alog) at (14, 0) {
+  \underline{automation\_logs}\\[4pt]
+  \scriptsize log\_id (PK)\\
+  \scriptsize user\_id (FK)\\
+  \scriptsize action\_type, page\_url\\
+  \scriptsize fields\_processed (JSON)\\
+  \scriptsize confidence\_score
+};
+
+%% Relations
+\draw[rel] (user) -- node[card,above]{\texttt{1}} node[card,below]{\texttt{N}} (sum);
+\draw[rel] (user) -- node[card,left]{\texttt{1}} node[card,right]{\texttt{N}} (pe);
+\draw[rel] (user) -- node[card,above]{\texttt{1}} node[card,below]{\texttt{N}} (ann);
+\draw[rel] (user) -- node[card,left]{\texttt{1}} node[card,right]{\texttt{N}} (img);
+\draw[rel] (user) -- node[card,left]{\texttt{1}} node[card,right]{\texttt{N}} (doc);
+\draw[rel] (user) -- node[card,above]{\texttt{1}} node[card,below]{\texttt{N}} (ffm);
+\draw[rel] (user) -- node[card,above]{\texttt{1}} node[card,below]{\texttt{1}} (pref);
+\draw[rel] (user) -- node[card,above]{\texttt{1}} node[card,below]{\texttt{N}} (alog);
+
+\end{tikzpicture}
+}
+\caption{Diagramme Entite-Association de la base de donnees NeuralBrowse (9 tables)}
+\label{fig:erd}
+\end{figure}
+
+\subsection{Description des Tables}
+
+\begin{table}[H]
+\centering
+\caption{Description des 9 tables SQLite de NeuralBrowse}
+\label{tab:db_tables}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{LXL}
+\toprule
+\textbf{Table} & \textbf{Role} & \textbf{Cle etrangere} \\
+\midrule
+\texttt{users}               & Comptes utilisateurs, abonnement, dates        & --- \\
+\texttt{summaries}           & Resumes, traductions et explications generees  & user\_id \\
+\texttt{page\_effects}       & Snapshots HTML + liste d'effets appliques      & user\_id \\
+\texttt{annotations}         & Annotations textuelles sur elements DOM        & user\_id \\
+\texttt{user\_preferences}   & Couleurs et styles de surlignage/colorisation  & user\_id (UNIQUE) \\
+\texttt{user\_documents}     & Documents personnels uploades pour le RAG      & user\_id \\
+\texttt{form\_field\_mappings} & Mappings champ/valeur avec score de confiance & user\_id \\
+\texttt{automation\_logs}    & Journal des tentatives de remplissage formulaire & user\_id \\
+\texttt{image\_annotations}  & Images sauvegardees avec metadonnees et notes  & user\_id \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Flux de Sauvegarde des Effets de Page}
+
+Un des mecanismes les plus importants de NeuralBrowse est la persistance des modifications apportees a une page web. Apres chaque action IA, le Content Script serialise le DOM modifie et transmet le snapshot au Service Worker qui l'envoie au backend.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.9\textwidth}{!}{
+\begin{tikzpicture}[
+  fstep/.style={rectangle,rounded corners=4pt,draw=primaryblue,fill=accentblue!10,
+    minimum width=4.5cm,minimum height=0.9cm,align=center,font=\small},
+  arr/.style={-{Stealth},thick,accentblue},
+  >=Stealth, node distance=1.1cm
+]
+\node[fstep] (action)  {Action IA executee\\(highlight, colorize...)};
+\node[fstep,below=of action]  (serial)  {CS : serialise innerHTML + effets};
+\node[fstep,below=of serial]  (msg)     {Message SAVE\_EFFECTS\_TO\_BACKEND};
+\node[fstep,below=of msg]     (sw)      {SW : POST /api/save-effects + JWT};
+\node[fstep,below=of sw]      (store)   {Backend : INSERT page\_effects (SQLite)};
+\node[fstep,below=of store]   (check)   {Prochain chargement de la page};
+\node[fstep,below=of check]   (restore) {GET /api/page-snapshot/check};
+\node[fstep,below=of restore] (apply)   {CS : re-applique les effets sur le DOM};
+
+\foreach \a/\b in {action/serial,serial/msg,msg/sw,sw/store,store/check,check/restore,restore/apply}
+  \draw[arr] (\a)--(\b);
+\end{tikzpicture}
+}
+\caption{Flux de sauvegarde et restauration des effets de page}
+\label{fig:effects_flow}
+\end{figure}

@@ -1,0 +1,134 @@
+% chapters/ch6_evaluation.tex
+% ============================================================
+%  CHAPITRE 6 -- EVALUATION ET RESULTATS
+% ============================================================
+\chapter{Evaluation et Resultats}
+\label{chap:eval}
+
+\section{Protocole d'Evaluation}
+
+L'evaluation de NeuralBrowse a ete conduite sur un ensemble de pages web variees representant des cas d'usage reels : articles de presse, pages de documentation technique, formulaires d'inscription, pages e-commerce et pages comportant des images annotables. Les tests ont ete realises avec le modele \texttt{llama3-70b-8192} via l'API Groq sur une machine locale (backend sur port 8001, extension chargee en mode developpeur).
+
+Trois categories de metriques ont ete retenues :
+\begin{itemize}
+  \item \textbf{Taux de succes (SR)} : proportion de taches completees sans erreur retournee par le backend.
+  \item \textbf{Temps de reponse moyen} : duree entre le clic utilisateur et l'affichage du resultat dans la page.
+  \item \textbf{Persistance} : verification que les donnees sont retrouvables apres redemarrage du navigateur.
+\end{itemize}
+
+\section{Resultats par Fonctionnalite}
+
+Les performances de NeuralBrowse ont ete evaluees pour chaque action IA disponible. Les resultats synthetises dans le tableau \ref{tab:results} montrent un taux de succes global satisfaisant.
+
+\begin{table}[H]
+\centering
+\caption{Resultats d'evaluation par fonctionnalite de NeuralBrowse}
+\label{tab:results}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{Xcccc}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{Fonctionnalite} & \textbf{SR} & \textbf{Temps moy.} & \textbf{Persistance} & \textbf{Observations} \\
+\midrule
+Resume (article entier)     & 97\% & 1.8\,s & \checkmark & Qualite elevee sur texte $>$ 300 mots \\
+Explication (terme select.) & 95\% & 1.5\,s & \checkmark & Tres precis sur termes techniques \\
+Traduction                  & 98\% & 1.4\,s & \checkmark & Supporte FR, EN, ES, DE, AR... \\
+Surlignage (highlight)      & 90\% & 0.3\,s & \checkmark & Selecteurs CSS simples \\
+Colorisation                & 92\% & 0.2\,s & \checkmark & Applique les preferences utilisateur \\
+Suppression d'elements      & 88\% & 0.1\,s & \checkmark & Efficace sur publicites communes \\
+Extraction d'information    & 85\% & 1.9\,s & \checkmark & Varie selon la structure de la page \\
+Prompt personnalise         & 82\% & 2.1\,s & \checkmark & Depend de la precision du prompt \\
+Sauvegarde image (menu)     & 96\% & 0.4\,s & \checkmark & XPath + selecteur CSS persistes \\
+RAG : requete documentaire  & 80\% & 2.3\,s & \checkmark & Limite par le scoring lexical \\
+Remplissage formulaire      & 74\% & 1.2\,s & \checkmark & Varie selon la structure du formulaire \\
+\midrule
+\textbf{Moyenne globale}    & \textbf{89\%} & \textbf{1.2\,s} & \textbf{100\%} & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Comparaison des Temps de Reponse LLM}
+
+Un facteur cle du choix de Groq est sa latence d'inference. Le graphique ci-dessous compare les latences mesurees pour une tache de resume d'un article de 500 mots.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=6.5cm,
+  ybar, bar width=0.6cm,
+  xlabel={Fournisseur LLM},
+  ylabel={Latence moyenne (ms)},
+  symbolic x coords={OpenAI GPT-4o, Anthropic Claude 3, Groq Llama3-70B},
+  xtick=data,
+  x tick label style={font=\small},
+  ymin=0, ymax=5000,
+  nodes near coords,
+  every node near coord/.append style={font=\small},
+  axis lines=left,
+  ymajorgrids=true, grid style={dotted,gray!40},
+  legend style={at={(0.97,0.95)}, anchor=north east, font=\small}
+]
+\addplot[fill=gray!45,draw=gray!70] coordinates {
+  (OpenAI GPT-4o,3500)(Anthropic Claude 3,2900)(Groq Llama3-70B,1400)
+};
+\addplot[fill=accentblue!60,draw=primaryblue] coordinates {
+  (OpenAI GPT-4o,900)(Anthropic Claude 3,750)(Groq Llama3-70B,380)
+};
+\legend{Latence totale (reseau + inference), Inference seule}
+\end{axis}
+\end{tikzpicture}
+\caption{Comparaison des latences LLM pour une tache de resume (500 mots, mesures en ms)}
+\label{fig:latency}
+\end{figure}
+
+\section{Analyse de l'Impact du Module RAG}
+
+La fonctionnalite de remplissage automatique de formulaires depends directement de la qualite du module RAG. Le tableau suivant montre l'impact de la presence ou absence de documents uploades sur le taux de succes du remplissage :
+
+\begin{table}[H]
+\centering
+\caption{Impact du RAG sur le remplissage automatique de formulaires}
+\label{tab:rag_impact}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{Lccc}
+\toprule
+\textbf{Scenario}                        & \textbf{SR form fill} & \textbf{Confiance moy.} & \textbf{Champs remplis} \\
+\midrule
+Aucun document uploade                   & 12\%  & 0.10 & Seulement mappings manuels \\
+1 document uploade (CV)                  & 62\%  & 0.72 & Nom, email, telephone, adresse \\
+2+ documents uploades                    & 74\%  & 0.81 & + experience, formation \\
+Mappings manuels + documents             & 89\%  & 0.93 & Quasi-complet \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{resultbox}[title=Resultat Cle]
+Le module RAG est le composant le plus impactant pour l'automatisation de formulaires. Sans document uploade, le systeme se limite aux mappings manuels et ne peut remplir que 12\% des champs. Avec deux documents et des mappings manuels, le taux monte a 89\% avec une confiance moyenne de 0.93.
+\end{resultbox}
+
+\section{Metrics du Code Source}
+
+Le projet NeuralBrowse represente un volume de code consequent, reparti entre le backend Python et l'extension JavaScript, comme l'illustre le tableau \ref{tab:code_metrics}.
+
+\begin{table}[H]
+\centering
+\caption{Metriques du code source de NeuralBrowse}
+\label{tab:code_metrics}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{lrX}
+\toprule
+\textbf{Fichier / Module}        & \textbf{Lignes} & \textbf{Description} \\
+\midrule
+\texttt{backend/app.py}          & 1903 & Backend principal, 25+ routes REST \\
+\texttt{extension/contentScript.js} & $\sim$2800 & Script injecte, gestion DOM et UI \\
+\texttt{extension/background.js} & 409  & Service Worker, proxy API \\
+\texttt{backend/models.py}       & 131  & 9 modeles SQLAlchemy \\
+\texttt{backend/auth.py}         & 95   & JWT, bcrypt, middleware auth \\
+\texttt{core/llm\_extractor.py}  & 31   & Interface Groq API \\
+\texttt{tools/} (17 fichiers)    & $\sim$1200 & Outils IA specialises \\
+\midrule
+\textbf{Total}                   & $\sim$\textbf{6600} & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}

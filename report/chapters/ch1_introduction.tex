@@ -1,0 +1,88 @@
+% chapters/ch1_introduction.tex
+% ============================================================
+%  CHAPITRE 1 -- INTRODUCTION GENERALE
+% ============================================================
+% 
+\chapter{Introduction Generale}
+\label{chap:intro}
+
+\section{Contexte et Motivation}
+
+La navigation web quotidienne implique un nombre croissant de taches cognitives repetitives : lire et synthetiser de longs articles, remplir des formulaires identiques sur de multiples sites, surligner et annoter des contenus pertinents, ou encore retrouver une information dans des documents personnels. Les navigateurs web actuels ne proposent aucune aide intelligente pour automatiser ces taches.
+
+Parallelement, l'emergence de modeles de langage de grande taille (LLM) accessibles via API --- notamment via la plateforme \textbf{Groq} avec ses processeurs LPU (\textit{Language Processing Unit}) offrant des debits d'inference tres eleves --- ouvre la voie a des assistants integres directement dans le navigateur, capables de comprendre les instructions en langage naturel et d'agir sur le contenu des pages web.
+
+C'est dans ce contexte que s'inscrit le projet \textbf{NeuralBrowse}, une extension de navigateur assistante basee sur l'IA, construite sur le socle du projet \texttt{llm\_scrapper}.
+
+\begin{infobox}[title=Definition --- NeuralBrowse]
+\textbf{NeuralBrowse} est une extension de navigateur (Chrome/Edge/Firefox, standard Manifest V3) couplee a un backend \textbf{FastAPI} (Python). Elle permet a l'utilisateur d'interagir avec n'importe quelle page web via des commandes en langage naturel : resumer un article, traduire une section, surligner des elements cles, annoter des images, charger des documents personnels et interroger son contenu, ou encore remplir automatiquement des formulaires a partir de ses informations personnelles.
+\end{infobox}
+
+\section{Problematique}
+
+La mise en oeuvre d'un assistant web IA integre au navigateur souleve plusieurs defis techniques :
+
+\begin{enumerate}[leftmargin=*,label=\textbf{P\arabic*.}]
+  \item \textbf{Communication securisee extension-backend :} Comment transmettre le token d'authentification JWT depuis l'extension vers le backend FastAPI en respectant les restrictions CSP du Manifest V3 ?
+  \item \textbf{Persistance des modifications de page :} Comment sauvegarder l'etat complet d'une page modifiee (effets, highlights, annotations) pour la retrouver a la prochaine visite ?
+  \item \textbf{Remplissage intelligent de formulaires :} Comment utiliser les documents personnels de l'utilisateur (CV, profil) pour remplir automatiquement des champs de formulaires varies sur n'importe quel site ?
+  \item \textbf{Acces contextuel :} Comment offrir les actions IA depuis plusieurs points d'entree (popup, menu contextuel, raccourci clavier) sans duplication de logique ?
+\end{enumerate}
+
+\section{Objectifs du Projet}
+
+Le projet NeuralBrowse vise a realiser les objectifs suivants :
+
+\begin{itemize}[leftmargin=*]
+  \item Developper une \textbf{extension navigateur} (Manifest V3) injectant une interface utilisateur React dans toute page web, accessible via popup, menu contextuel, ou raccourci clavier.
+  \item Implementer un \textbf{backend FastAPI} exposant plus de 25 endpoints REST avec authentification JWT/bcrypt et base de donnees SQLite via SQLAlchemy ORM.
+  \item Proposer \textbf{9 fonctionnalites IA} pilotees par le modele \texttt{llama3-70b-8192} via Groq : resume, explication, traduction, surlignage, colorisation, suppression d'elements, extraction d'information, annotation, et prompt libre.
+  \item Mettre en place un \textbf{systeme RAG} (Retrieval-Augmented Generation) permettant d'uploader des documents personnels et de les interroger en langage naturel pour alimenter le remplissage de formulaires.
+  \item Permettre la \textbf{sauvegarde de snapshots de pages} avec re-application des effets a la prochaine visite.
+  \item Offrir une \textbf{gestion d'images} : sauvegarde depuis le menu contextuel, annotation, et consultation dans le tableau de bord.
+\end{itemize}
+
+\section{Structure de l'Application}
+
+L'application NeuralBrowse est organisee en trois couches complementaires :
+
+\begin{itemize}
+  \item \textbf{Extension Navigateur (Manifest V3)} : Content Script (\texttt{contentScript.js}, 92\,Ko), Service Worker (\texttt{background.js}), interface popup (\texttt{popup/popup.html/js}), et page d'authentification (\texttt{auth/}).
+  \item \textbf{Backend FastAPI (Python 3.8+)} : Fichier principal \texttt{backend/app.py} (1903 lignes), module d'authentification \texttt{auth.py}, modeles de donnees \texttt{models.py}, et fichiers statiques du tableau de bord.
+  \item \textbf{Noyau LLM} : Module \texttt{core/llm\_extractor.py} interfacant l'API Groq, et 17 outils specialises dans le repertoire \texttt{tools/} (summarize, translate, highlight, colorize, annotate, etc.).
+\end{itemize}
+
+\section{Comparaison avec les Outils Existants}
+
+\begin{table}[H]
+\centering
+\caption{Positionnement de NeuralBrowse face aux solutions existantes}
+\label{tab:comparaison_intro}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{LXXX}
+\toprule
+\rowcolor{primaryblue!10}
+\textbf{Critere} & \textbf{Web Clipper} & \textbf{Scraper Python} & \textbf{NeuralBrowse} \\
+\midrule
+Commandes en langage naturel  & \textcolor{red}{\texttimes} & \textcolor{red}{\texttimes} & \textcolor{softgreen}{\checkmark} \\
+Injection dans le DOM live    & \textcolor{red}{\texttimes} & \textcolor{red}{\texttimes} & \textcolor{softgreen}{\checkmark} \\
+Persistance multi-sessions    & Partielle                   & \textcolor{red}{\texttimes} & \textcolor{softgreen}{\checkmark} (SQLite) \\
+RAG sur documents personnels  & \textcolor{red}{\texttimes} & \textcolor{red}{\texttimes} & \textcolor{softgreen}{\checkmark} \\
+Remplissage de formulaires    & \textcolor{red}{\texttimes} & Manuel (fragile)            & \textcolor{softgreen}{\checkmark} (LLM + RAG) \\
+Authentification utilisateur  & \textcolor{red}{\texttimes} & \textcolor{red}{\texttimes} & \textcolor{softgreen}{\checkmark} (JWT + bcrypt) \\
+Menu contextuel integre       & \textcolor{red}{\texttimes} & \textcolor{red}{\texttimes} & \textcolor{softgreen}{\checkmark} (9 actions) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Structure du Rapport}
+
+\begin{tabular}{@{}cl@{}}
+\textbf{Chapitre 2} & Etat de l'art : LLM, RAG, extensions navigateur et interfaces IA \\
+\textbf{Chapitre 3} & Analyse et specification des besoins \\
+\textbf{Chapitre 4} & Architecture et conception \\
+\textbf{Chapitre 5} & Implementation et developpement \\
+\textbf{Chapitre 6} & Evaluation et resultats \\
+\textbf{Chapitre 7} & Securite et gestion des vulnerabilites \\
+\textbf{Chapitre 8} & Conclusion et perspectives \\
+\end{tabular}

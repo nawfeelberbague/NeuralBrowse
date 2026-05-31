@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuralBrowse — AI Browser Assistant</title>
+  <meta name="description" content="AI-powered browser extension dashboard. Manage your effects, images, summaries and activity history." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ===================================================
+       LANDING PAGE  (shown only when logged-out)
+  ==================================================== -->
+  <div id="landing-page">
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-inner">
+        <a href="#" class="nav-logo">
+          <span class="logo-icon">⬡</span>
+          <span>NeuralBrowse</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How it Works</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="btn-ghost" id="btn-login-nav">Sign In</button>
+          <button class="btn-primary" id="btn-register-nav">Get Started</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="hero-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="grid-overlay"></div>
+      </div>
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          AI-Powered Browser Extension
+        </div>
+        <h1 class="hero-title">
+          Transform Every<br />
+          <span class="gradient-text">Webpage with AI</span>
+        </h1>
+        <p class="hero-sub">
+          Summarize articles, highlight key insights, translate content, annotate images,
+          and export your entire browsing experience as a polished PDF — all in one click.
+        </p>
+        <div class="hero-cta">
+          <button class="btn-hero" id="btn-hero-start">Start for Free</button>
+          <button class="btn-hero-ghost" id="btn-hero-learn">
+            <span class="play-icon">▶</span> See it in action
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><span class="stat-num">9+</span><span class="stat-lbl">AI Features</span></div>
+          <div class="stat-divider"></div>
+          <div class="stat"><span class="stat-num">100%</span><span class="stat-lbl">Private</span></div>
+          <div class="stat-divider"></div>
+          <div class="stat"><span class="stat-num">1-click</span><span class="stat-lbl">PDF Export</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="browser-mockup">
+          <div class="browser-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <div class="url-bar">https://example.com/article</div>
+          </div>
+          <div class="browser-body">
+            <div class="mock-text-block">
+              <div class="mock-line highlighted-line"></div>
+              <div class="mock-line"></div>
+              <div class="mock-line short"></div>
+            </div>
+            <div class="ai-popup">
+              <div class="ai-popup-header"><span class="ai-icon">✦</span> AI Summary</div>
+              <div class="ai-popup-body">
+                <div class="mock-line sm"></div>
+                <div class="mock-line sm short"></div>
+              </div>
+            </div>
+            <div class="mock-text-block mt">
+              <div class="mock-line annotated-line"></div>
+              <div class="mock-line"></div>
+            </div>
+            <div class="export-tag"><span>📄</span> PDF Ready</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features-section" id="features">
+      <div class="section-header">
+        <div class="section-badge">Capabilities</div>
+        <h2>Everything you need to <span class="gradient-text">master the web</span></h2>
+        <p>A complete AI toolkit that works on any webpage, in real time.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card" data-delay="0">
+          <div class="feature-icon" style="--c:#6366f1;">📝</div>
+          <h3>Smart Summarize</h3>
+          <p>Get concise AI-generated summaries of any article, blog post, or document in seconds.</p>
+          <div class="feature-tag">LLM-powered</div>
+        </div>
+        <div class="feature-card" data-delay="80">
+          <div class="feature-icon" style="--c:#ec4899;">🌍</div>
+          <h3>Instant Translation</h3>
+          <p>Translate entire pages or selected text into any language with one click.</p>
+          <div class="feature-tag">Multi-language</div>
+        </div>
+        <div class="feature-card" data-delay="160">
+          <div class="feature-icon" style="--c:#f59e0b;">🎨</div>
+          <h3>Smart Highlight</h3>
+          <p>Automatically highlight key phrases and entities extracted by AI from the page.</p>
+          <div class="feature-tag">Contextual</div>
+        </div>
+        <div class="feature-card" data-delay="240">
+          <div class="feature-icon" style="--c:#10b981;">🖼️</div>
+          <h3>Image Annotation</h3>
+          <p>Add notes and tags to images across any webpage and retrieve them later.</p>
+          <div class="feature-tag">Visual AI</div>
+        </div>
+        <div class="feature-card" data-delay="320">
+          <div class="feature-icon" style="--c:#3b82f6;">🤖</div>
+          <h3>Form Automation</h3>
+          <p>Intelligently fill forms using your personal documents via RAG technology.</p>
+          <div class="feature-tag">RAG + LLM</div>
+        </div>
+        <div class="feature-card" data-delay="400">
+          <div class="feature-icon" style="--c:#8b5cf6;">📄</div>
+          <h3>PDF Export</h3>
+          <p>Export all your page effects, summaries, highlights and annotations into a rich PDF report.</p>
+          <div class="feature-tag">One-click</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how-section" id="how-it-works">
+      <div class="section-header">
+        <div class="section-badge">Workflow</div>
+        <h2>Three steps to <span class="gradient-text">smarter browsing</span></h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <h3>Install & Register</h3>
+            <p>Create your free account and install the browser extension. Your data stays on your server.</p>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <h3>Browse & Interact</h3>
+            <p>Open any webpage and use the AI panel to summarize, highlight, translate or annotate on-the-fly.</p>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <h3>Export & Share</h3>
+            <p>Export all your session effects into a comprehensive PDF report with a single click.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand"><span class="logo-icon">⬡</span><span>NeuralBrowse</span></div>
+        <p class="footer-copy">© 2026 NeuralBrowse. Self-hosted. Privacy-first.</p>
+        <div class="footer-links">
+          <a href="http://localhost:8001/docs" target="_blank">API Docs</a>
+          <a href="#features">Features</a>
+        </div>
+      </div>
+    </footer>
+
+  </div><!-- /landing-page -->
+
+
+  <!-- ===================================================
+       DASHBOARD  (shown when logged-in, full-screen, no scroll)
+  ==================================================== -->
+  <div id="dashboard" class="dashboard-layout hidden">
+
+    <!-- ── Sidebar ── -->
+    <aside class="dash-sidebar">
+      <div class="dash-brand">
+        <span class="logo-icon">⬡</span>
+        <span>NeuralBrowse</span>
+      </div>
+
+      <div class="dash-user">
+        <div class="dash-avatar"><span id="user-initial">U</span></div>
+        <div class="dash-user-info">
+          <p id="dashboard-user-email" class="dashboard-email">user@example.com</p>
+          <span class="dash-badge">Pro User</span>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <nav class="dash-nav" id="dash-nav">
+        <button class="dash-nav-btn active" data-dash-tab="overview">
+          <span class="dash-nav-icon">📊</span>
+          <span class="nav-label">Overview</span>
+          <span class="nav-count" id="cnt-overview"></span>
+        </button>
+        <button class="dash-nav-btn" data-dash-tab="effects">
+          <span class="dash-nav-icon">⚡</span>
+          <span class="nav-label">Page Effects</span>
+          <span class="nav-count" id="cnt-effects"></span>
+        </button>
+        <button class="dash-nav-btn" data-dash-tab="images">
+          <span class="dash-nav-icon">🖼️</span>
+          <span class="nav-label">Images</span>
+          <span class="nav-count" id="cnt-images"></span>
+        </button>
+        <button class="dash-nav-btn" data-dash-tab="summaries">
+          <span class="dash-nav-icon">📝</span>
+          <span class="nav-label">Summaries</span>
+          <span class="nav-count" id="cnt-summaries"></span>
+        </button>
+        <button class="dash-nav-btn" data-dash-tab="history">
+          <span class="dash-nav-icon">🕒</span>
+          <span class="nav-label">History</span>
+          <span class="nav-count" id="cnt-history"></span>
+        </button>
+        <button class="dash-nav-btn" data-dash-tab="links">
+          <span class="dash-nav-icon">🔗</span>
+          <span class="nav-label">Saved Links</span>
+          <span class="nav-count" id="cnt-links"></span>
+        </button>
+        <div style="height:1px;background:var(--card-border);margin:8px 0"></div>
+        <button class="dash-nav-btn" data-dash-tab="rag">
+          <span class="dash-nav-icon">🤖</span>
+          <span class="nav-label">RAG / Documents</span>
+          <span class="nav-count" id="cnt-docs"></span>
+        </button>
+        <button class="dash-nav-btn" data-dash-tab="snapshots">
+          <span class="dash-nav-icon">📷</span>
+          <span class="nav-label">Snapshots</span>
+          <span class="nav-count" id="cnt-snapshots"></span>
+        </button>
+      </nav>
+
+      <!-- Footer actions -->
+      <div class="dash-sidebar-footer">
+        <button class="btn-export" id="btn-export-pdf">
+          <span>📄</span> Export PDF
+        </button>
+        <button class="btn-ghost btn-sm" id="btn-logout-dash">
+          <span>↩</span> Log out
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <main class="dash-main">
+
+      <!-- Top bar -->
+      <header class="dash-topbar">
+        <div class="dash-topbar-left">
+          <h2 id="dash-title">Overview</h2>
+        </div>
+        <div class="dash-topbar-right">
+          <button class="btn-icon" id="btn-refresh" title="Refresh data">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          </button>
+          <div class="dash-search-wrap" id="search-wrap" style="display:none;">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="dash-search" placeholder="Search…" autocomplete="off" />
+          </div>
+        </div>
+      </header>
+
+      <!-- Content panes -->
+      <div class="dash-content-area">
+
+        <!-- ── OVERVIEW ── -->
+        <div class="dash-tab-pane active" id="dash-tab-overview">
+          <!-- Stat cards row -->
+          <div class="stats-row" id="stats-row">
+            <div class="stat-card" id="sc-effects">
+              <div class="stat-card-icon effect-color">⚡</div>
+              <div class="stat-card-body">
+                <div class="stat-card-num" id="sc-effects-num">—</div>
+                <div class="stat-card-lbl">Page Effects</div>
+              </div>
+            </div>
+            <div class="stat-card" id="sc-images">
+              <div class="stat-card-icon image-color">🖼️</div>
+              <div class="stat-card-body">
+                <div class="stat-card-num" id="sc-images-num">—</div>
+                <div class="stat-card-lbl">Images</div>
+              </div>
+            </div>
+            <div class="stat-card" id="sc-summaries">
+              <div class="stat-card-icon summary-color">📝</div>
+              <div class="stat-card-body">
+                <div class="stat-card-num" id="sc-summaries-num">—</div>
+                <div class="stat-card-lbl">Summaries</div>
+              </div>
+            </div>
+            <div class="stat-card" id="sc-total">
+              <div class="stat-card-icon total-color">✦</div>
+              <div class="stat-card-body">
+                <div class="stat-card-num" id="sc-total-num">—</div>
+                <div class="stat-card-lbl">Total Items</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick actions -->
+          <div class="quick-actions">
+            <button class="quick-btn" data-goto="effects"><span>⚡</span> View Effects</button>
+            <button class="quick-btn" data-goto="images"><span>🖼️</span> Browse Images</button>
+            <button class="quick-btn" data-goto="history"><span>🕒</span> Activity History</button>
+            <button class="quick-btn" id="qa-export"><span>📄</span> Export PDF</button>
+          </div>
+
+
+
+          <!-- Recent activity mini-feed -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <span class="dash-icon">🕒</span>
+              <h3>Recent Activity</h3>
+            </div>
+            <div id="activity-list" class="activity-feed">
+              <div class="skeleton-list">
+                <div class="skeleton-item"></div>
+                <div class="skeleton-item"></div>
+                <div class="skeleton-item"></div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /overview -->
+
+        <!-- ── EFFECTS ── -->
+        <div class="dash-tab-pane" id="dash-tab-effects">
+          <div class="split-view">
+            <!-- Left list pane -->
+            <div class="split-list">
+              <div class="split-list-header">
+                <h3>Sessions</h3>
+                <span class="pill" id="effects-count">0</span>
+              </div>
+              <div id="effects-list" class="item-list">
+                <div class="skeleton-list">
+                  <div class="skeleton-item"></div><div class="skeleton-item"></div><div class="skeleton-item"></div>
+                </div>
+              </div>
+            </div>
+            <!-- Right detail pane -->
+            <div class="split-detail" id="effect-detail-pane">
+              <div class="empty-detail">
+                <div class="empty-icon">⚡</div>
+                <p>Select a session to view its effects</p>
+              </div>
+            </div>
+          </div>
+        </div><!-- /effects -->
+
+        <!-- ── IMAGES ── -->
+        <div class="dash-tab-pane" id="dash-tab-images">
+          <div class="images-toolbar">
+            <span class="pill" id="images-count">0 images</span>
+            <div class="view-toggle">
+              <button class="view-btn active" id="view-grid" title="Grid view">⊞</button>
+              <button class="view-btn" id="view-list" title="List view">☰</button>
+            </div>
+          </div>
+          <div id="annotations-list" class="images-grid-container">
+            <div class="skeleton-grid">
+              <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+              <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+            </div>
+          </div>
+        </div><!-- /images -->
+
+        <!-- ── SUMMARIES ── -->
+        <div class="dash-tab-pane" id="dash-tab-summaries">
+          <div id="summaries-list" class="item-list">
+            <div class="skeleton-list">
+              <div class="skeleton-item"></div><div class="skeleton-item"></div><div class="skeleton-item"></div>
+            </div>
+          </div>
+        </div><!-- /summaries -->
+
+        <!-- ── HISTORY ── -->
+        <div class="dash-tab-pane" id="dash-tab-history">
+          <div class="history-toolbar">
+            <div class="filter-pills">
+              <button class="filter-pill active" data-filter="all">All</button>
+              <button class="filter-pill" data-filter="effect">⚡ Effects</button>
+              <button class="filter-pill" data-filter="image">🖼️ Images</button>
+              <button class="filter-pill" data-filter="summary">📝 Summaries</button>
+            </div>
+          </div>
+          <div id="history-list" class="timeline">
+            <div class="skeleton-list">
+              <div class="skeleton-item"></div><div class="skeleton-item"></div><div class="skeleton-item"></div>
+            </div>
+          </div>
+        </div><!-- /history -->
+
+        <!-- ── SAVED LINKS ── -->
+        <div class="dash-tab-pane" id="dash-tab-links">
+          <div id="links-list" class="item-list">
+            <div class="skeleton-list">
+              <div class="skeleton-item"></div><div class="skeleton-item"></div><div class="skeleton-item"></div>
+            </div>
+          </div>
+        </div><!-- /links -->
+
+        <!-- ── RAG / DOCUMENTS ── -->
+        <div class="dash-tab-pane" id="dash-tab-rag">
+          <!-- Query -->
+          <div class="dash-card rag-card" style="margin-bottom:20px">
+            <div class="dash-card-header">
+              <span class="dash-icon">🤖</span>
+              <h3>Ask your Documents</h3>
+            </div>
+            <div class="rag-body">
+              <div class="rag-input-row">
+                <input type="text" id="rag-input" placeholder="e.g. 'fill with my email', 'summary about my experience'…" autocomplete="off" />
+                <button class="btn-primary" id="rag-submit">Ask</button>
+              </div>
+              <div id="rag-results" class="rag-results"></div>
+            </div>
+          </div>
+
+          <!-- Upload -->
+          <div class="dash-card" style="margin-bottom:20px">
+            <div class="dash-card-header">
+              <span class="dash-icon">📄</span>
+              <h3>Upload Document</h3>
+            </div>
+            <div class="rag-body">
+              <input type="text" id="rag-doc-title" placeholder="Document title (e.g. My CV)" class="rag-doc-input" />
+              <textarea id="rag-doc-content" placeholder="Paste your document content here (CV, cover letter, bio…)" rows="4" class="rag-doc-textarea"></textarea>
+              <div class="rag-upload-actions">
+                <label class="img-action-btn" id="rag-file-label">📂 Load .txt file
+                  <input type="file" id="rag-file-input" accept=".txt,.md,.csv" style="display:none" />
+                </label>
+                <button class="btn-primary" id="rag-upload-btn">Upload & Extract</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extracted fields -->
+          <div id="rag-fields-section" class="rag-fields-section" style="display:none">
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-icon">🔑</span>
+                <h3>Extracted Fields</h3>
+              </div>
+              <div style="padding:16px">
+                <div id="rag-fields-list" class="rag-fields-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved documents list -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <span class="dash-icon">📚</span>
+              <h3>Saved Documents</h3>
+            </div>
+            <div id="rag-docs-list" class="item-list" style="padding:8px">
+              <div class="empty-state">No documents uploaded yet.</div>
+            </div>
+          </div>
+        </div><!-- /rag -->
+
+        <!-- ── SNAPSHOTS ── -->
+        <div class="dash-tab-pane" id="dash-tab-snapshots">
+          <div class="snapshots-toolbar">
+            <span class="pill" id="snapshots-count">0 snapshots</span>
+          </div>
+          <div id="snapshots-list" class="item-list">
+            <div class="skeleton-list">
+              <div class="skeleton-item"></div><div class="skeleton-item"></div><div class="skeleton-item"></div>
+            </div>
+          </div>
+        </div><!-- /snapshots -->
+
+      </div><!-- /dash-content-area -->
+    </main>
+  </div><!-- /dashboard -->
+
+
+  <!-- ===================================================
+       AUTH MODAL
+  ==================================================== -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="auth-modal">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login">Sign In</button>
+        <button class="modal-tab" data-tab="register">Register</button>
+      </div>
+
+      <!-- Login -->
+      <div class="modal-panel" id="panel-login">
+        <div class="modal-header">
+          <div class="modal-icon">🔐</div>
+          <h2>Welcome back</h2>
+          <p>Sign in to access your dashboard</p>
+        </div>
+        <form class="auth-form" id="login-form">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="••••••••" required />
+          </div>
+          <div class="form-error" id="login-error"></div>
+          <button type="submit" class="btn-form-submit" id="btn-login-submit">Sign In</button>
+        </form>
+      </div>
+
+      <!-- Register -->
+      <div class="modal-panel hidden" id="panel-register">
+        <div class="modal-header">
+          <div class="modal-icon">✨</div>
+          <h2>Create Account</h2>
+          <p>Get started for free. No credit card required.</p>
+        </div>
+        <form class="auth-form" id="register-form">
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" placeholder="Min 6 characters" required minlength="6" />
+          </div>
+          <div class="form-error" id="reg-error"></div>
+          <button type="submit" class="btn-form-submit" id="btn-register-submit">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="image-viewer-modal" class="image-viewer-modal">
+    <button class="img-nav-btn img-nav-prev" id="img-prev" title="Previous">‹</button>
+    <div class="image-viewer-content">
+      <button class="image-viewer-close" id="img-viewer-close">✕</button>
+      <img id="image-viewer-img" src="" alt="Full size image" />
+      <div id="image-viewer-caption" class="image-viewer-caption"></div>
+      <div class="image-viewer-actions">
+        <span id="img-counter" class="img-counter"></span>
+        <button class="btn-primary" id="img-download-btn">⬇ Download</button>
+      </div>
+    </div>
+    <button class="img-nav-btn img-nav-next" id="img-next" title="Next">›</button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

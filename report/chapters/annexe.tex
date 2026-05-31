@@ -1,0 +1,109 @@
+% chapters/annexe.tex
+% ============================================================
+%  ANNEXE A — CAPTURES D'ÉCRAN DE L'APPLICATION
+% ============================================================
+\chapter{Captures d'écran de l'Application}
+\label{annexe:screenshots}
+
+Cette annexe regroupe l'ensemble des captures d'écran illustrant les différentes
+fonctionnalités de \textbf{NeuralBrowse}, présentées dans l'ordre alphabétique
+des fichiers sources.
+
+% Helper macro: two images side by side
+% Usage: \twofigs{file1}{caption1}{label1}{file2}{caption2}{label2}
+\newcommand{\twofigs}[6]{%
+  \noindent
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{assets/#1}
+    \captionof{figure}{#2}
+    \label{#3}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{assets/#4}
+    \captionof{figure}{#5}
+    \label{#6}
+  \end{minipage}%
+}
+
+% ============================================================
+%  PAGE 1 — Figures 1–4
+% ============================================================
+\twofigs%
+  {application_features.PNG}%
+  {Fonctionnalités principales de NeuralBrowse (résumé, traduction, annotation, RAG, automatisation).}%
+  {fig:an_app_features}%
+  {application_home_page.PNG}%
+  {Page d'accueil du tableau de bord web offrant une vue synthétique de l'activité.}%
+  {fig:an_app_home}
+
+\vspace{0.8cm}
+
+\twofigs%
+  {application_workflow.PNG}%
+  {Workflow général : du déclenchement d'une action utilisateur jusqu'à la réponse LLM.}%
+  {fig:an_app_workflow}%
+  {browser_extension_dashboard.PNG}%
+  {Tableau de bord de l'extension (popup) avec actions rapides et état de connexion.}%
+  {fig:an_ext_dashboard}
+
+\clearpage
+
+% ============================================================
+%  PAGE 2 — Figures 5–8
+% ============================================================
+\twofigs%
+  {extension_addition_chrome.PNG}%
+  {Ajout de l'extension dans Chrome via \emph{chrome://extensions} en mode développeur.}%
+  {fig:an_ext_install}%
+  {images_explorer_feature.PNG}%
+  {Explorateur d'images : visualisation et gestion des images sauvegardées depuis les pages web.}%
+  {fig:an_img_explorer}
+
+\vspace{0.8cm}
+
+\twofigs%
+  {login_page.PNG}%
+  {Page d'authentification de l'extension (connexion / inscription) avec gestion JWT.}%
+  {fig:an_login}%
+  {on_top_drawing_feature.PNG}%
+  {Dessin en superposition (\emph{on-top drawing}) pour annoter librement une page web.}%
+  {fig:an_drawing}
+
+\clearpage
+
+% ============================================================
+%  PAGE 3 — Figures 9–12
+% ============================================================
+\twofigs%
+  {overview.PNG}%
+  {Vue d'ensemble de l'architecture : extension, backend FastAPI, SQLite et Groq LLM.}%
+  {fig:an_overview}%
+  {page_effects.PNG}%
+  {Effets visuels appliqués à une page (colorisation, surlignage, mode sombre).}%
+  {fig:an_page_effects}
+
+\vspace{0.8cm}
+
+\twofigs%
+  {rag_automation.PNG}%
+  {Module d'automatisation RAG : remplissage de formulaires à partir de documents personnels.}%
+  {fig:an_rag_auto}%
+  {rag_extension.PNG}%
+  {Interface RAG intégrée à l'extension pour interroger des documents depuis une page web.}%
+  {fig:an_rag_ext}
+
+\clearpage
+
+% ============================================================
+%  PAGE 4 — Figures 13–14
+% ============================================================
+\twofigs%
+  {rag_feature.PNG}%
+  {Fonctionnalité RAG complète : upload, indexation, requête et réponse ancrée dans le document.}%
+  {fig:an_rag_feature}%
+  {rag_fields_mapping.PNG}%
+  {Mappage des champs de formulaire lors de l'automatisation RAG.}%
+  {fig:an_rag_mapping}

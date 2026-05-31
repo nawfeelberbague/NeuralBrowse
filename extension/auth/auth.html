@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuralBrowse — Authenticating</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d0d1a;
+      color: #e2e2f0;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 44px 40px;
+      width: 380px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .logo {
+      font-size: 3rem;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: #6b6b90;
+      font-size: 0.87rem;
+      line-height: 1.65;
+      margin-bottom: 30px;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(99, 102, 241, 0.2);
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 20px;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .status {
+      font-size: 0.85rem;
+      color: #6b6b90;
+      min-height: 22px;
+      margin-bottom: 20px;
+      transition: color 0.2s;
+    }
+    .status.success { color: #10b981; }
+    .status.error   { color: #ef4444; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(99, 102, 241, 0.55); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .note {
+      color: #3a3a5c;
+      font-size: 0.72rem;
+      margin-top: 18px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">⬡</div>
+    <h1>NeuralBrowse</h1>
+    <p class="subtitle">
+      Opening the sign-in dashboard…<br>
+      This tab will close automatically once you're signed in.
+    </p>
+
+    <div class="spinner" id="spinner"></div>
+    <p class="status" id="status"></p>
+    <button class="btn" id="openBtn" style="display:none">🔐 Re-open Dashboard</button>
+
+    <p class="note">
+      Don't close this tab — it syncs your session back to the extension.
+    </p>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8001';
+    let dashTabId  = null;
+    let pollTimer  = null;
+    let attempts   = 0;
+    const MAX      = 180;    // 3 minutes
+
+    const spinner  = document.getElementById('spinner');
+    const statusEl = document.getElementById('status');
+    const openBtn  = document.getElementById('openBtn');
+
+    function setStatus(msg, cls = '') {
+      statusEl.textContent = msg;
+      statusEl.className   = 'status' + (cls ? ' ' + cls : '');
+    }
+
+    // ── Step 1: check if already authenticated ─────────────────────────────
+    chrome.storage.local.get(['authToken'], ({ authToken }) => {
+      if (authToken) {
+        setStatus('✅ Already signed in — closing…', 'success');
+        setTimeout(() => window.close(), 800);
+      } else {
+        openDashboard();
+      }
+    });
+
+    // ── Step 2: open the dashboard with ext1 params ────────────────────────
+    function openDashboard() {
+      const extId = chrome.runtime.id;
+      spinner.style.display = 'block';
+      setStatus('Opening dashboard…');
+
+      chrome.tabs.create(
+        { url: `${API}?ext=1&extId=${encodeURIComponent(extId)}`, active: true },
+        (tab) => {
+          dashTabId = tab.id;
+          setStatus('⏳ Waiting for sign-in…');
+          // Watch for tab to finish loading, then start polling
+          chrome.tabs.onUpdated.addListener(onTabUpdated);
+        }
+      );
+    }
+
+    function onTabUpdated(tabId, changeInfo) {
+      if (tabId !== dashTabId || changeInfo.status !== 'complete') return;
+      chrome.tabs.onUpdated.removeListener(onTabUpdated);
+      // Small delay for page JS to run
+      setTimeout(startPolling, 800);
+    }
+
+    // ── Step 3: directly read the dashboard's localStorage via scripting ───
+    //    This works because http://localhost:8001/* is in host_permissions
+    //    and "scripting" permission is declared in the manifest.
+    //    It does NOT rely on externally_connectable at all.
+    function startPolling() {
+      setStatus('⏳ Waiting for you to sign in…');
+      pollTimer = setInterval(async () => {
+        if (++attempts > MAX) {
+          clearInterval(pollTimer);
+          spinner.style.display = 'none';
+          setStatus('Timed out. Click below to try again.', 'error');
+          openBtn.style.display = 'block';
+          return;
+        }
+
+        try {
+          // Read token directly from the dashboard tab's localStorage
+          const [{ result: token }] = await chrome.scripting.executeScript({
+            target: { tabId: dashTabId },
+            func: () => localStorage.getItem('nb_token')
+          });
+
+          if (token) {
+            clearInterval(pollTimer);
+
+            // Also grab user object
+            const [{ result: userStr }] = await chrome.scripting.executeScript({
+              target: { tabId: dashTabId },
+              func: () => localStorage.getItem('nb_user')
+            });
+            const user = userStr ? JSON.parse(userStr) : null;
+
+            // Store into chrome.storage.local so the popup can find it
+            await chrome.storage.local.set({ authToken: token, user });
+
+            // Notify any open popup
+            chrome.runtime.sendMessage({ type: 'AUTH_SUCCESS', token, user })
+              .catch(() => {/* popup may not be open */});
+
+            setStatus('✅ Signed in! Closing…', 'success');
+            spinner.style.display = 'none';
+
+            // Close the dashboard tab, then this tab
+            setTimeout(() => {
+              chrome.tabs.remove(dashTabId).catch(() => {});
+              window.close();
+            }, 900);
+          }
+        } catch (_) {
+          // Tab not yet ready or navigated away — just wait
+        }
+      }, 1200);
+    }
+
+    // ── Re-open button (shown on timeout) ──────────────────────────────────
+    openBtn.addEventListener('click', () => {
+      openBtn.style.display = 'none';
+      attempts = 0;
+      openDashboard();
+    });
+
+    // ── If background delivered via externally_connectable ─────────────────
+    chrome.runtime.onMessage.addListener((msg) => {
+      if (msg.type === 'AUTH_SUCCESS' && msg.token) {
+        clearInterval(pollTimer);
+        setStatus('✅ Signed in! Closing…', 'success');
+        spinner.style.display = 'none';
+        if (dashTabId) chrome.tabs.remove(dashTabId).catch(() => {});
+        setTimeout(() => window.close(), 900);
+      }
+    });
+
+    // ── If the dashboard tab is closed by the user ────────────────────────
+    chrome.tabs.onRemoved.addListener((tabId) => {
+      if (tabId === dashTabId) {
+        clearInterval(pollTimer);
+        spinner.style.display = 'none';
+        setStatus('Dashboard tab was closed.', 'error');
+        dashTabId = null;
+        openBtn.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

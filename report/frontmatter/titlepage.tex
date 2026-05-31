@@ -1,0 +1,48 @@
+% frontmatter/titlepage.tex
+% ────────────────────────────────────────────────────────────
+% Built-in TikZ cover page (fallback when no PDF cover exists).
+% This file is \include'd by main.tex ONLY when the
+% \includepdf line for cover/cover.pdf is commented out.
+% ────────────────────────────────────────────────────────────
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[primaryblue] (current page.north west) rectangle ([yshift=-4cm]current page.north east);
+  \fill[primaryblue] (current page.south west) rectangle ([yshift=2cm]current page.south east);
+  \fill[accentblue] (current page.north west) rectangle ([xshift=0.8cm,yshift=-4cm]current page.north west);
+\end{tikzpicture}
+
+\vspace*{1cm}
+\begin{center}
+  {\color{white}\Large\bfseries UNIVERSITE / ECOLE D'INGENIEURS}\\[0.3cm]
+  {\color{white}\large Departement Informatique \& Intelligence Artificielle}\\[0.3cm]
+  {\color{white}\normalsize Annee universitaire 2024--2025}
+
+  \vspace{2.5cm}
+  {\color{primaryblue}\rule{0.8\textwidth}{1.5pt}}\\[0.6cm]
+  {\color{primaryblue}\Huge\bfseries Agents Web Autonomes\\[0.3cm]
+   Guides par des Modeles de Langage}\\[0.4cm]
+  {\color{primaryblue}\LARGE\bfseries Architecture, Securite \& Benchmarking}\\[0.4cm]
+  {\color{primaryblue}\rule{0.8\textwidth}{1.5pt}}
+
+  \vspace{1.2cm}
+  \begin{tcolorbox}[colback=lightgray,colframe=primaryblue,width=0.75\textwidth,arc=6pt]
+    \centering
+    {\large\bfseries Rapport de Projet de Fin d'Etudes (PFE)}\\[0.3cm]
+    \textit{Presente en vue de l'obtention du diplome\\
+    d'Ingenieur / Master en Informatique}
+  \end{tcolorbox}
+
+  \vspace{1.5cm}
+  \begin{tabular}{rl}
+    \textbf{Etudiant :}    & Prenom \textsc{Nom}\\[4pt]
+    \textbf{Encadrant :}   & Prof.\ Prenom \textsc{Nom}\\[4pt]
+    \textbf{Co-encadrant :}& Dr.\ Prenom \textsc{Nom}\\[4pt]
+    \textbf{Jury :}        & Prof.\ X \textsc{Y} \quad Prof.\ A \textsc{B}\\[4pt]
+    \textbf{Soutenance :}  & Juin 2025
+  \end{tabular}
+
+  \vspace{1.5cm}
+  {\color{gray}\small Confidentiel --- Usage academique uniquement}
+\end{center}
+\end{titlepage}

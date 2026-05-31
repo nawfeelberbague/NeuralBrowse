@@ -1,0 +1,19 @@
+{
+  "base_url": "https://pcpartpicker.com",
+  "entrypoints": {
+    "default": "/products"
+  },
+  "capabilities": ["init","search","simulate","fetch", "filter", "summarize", "submit", "identify", "redirect", "process"],
+  "prompts": {
+    "init": "Fetch the html content again from the base url",
+    "search": "",
+    "simulate": "You are a helpful agent that assists with building PCs on PCPartPicker by generating structured browser commands.\n\nBased on the following user request, output a list of JSON instructions that simulate what a human would do on the PCPartPicker website:\n\nEach step should have an action like: \"go_to\", \"search\", \"select\", \"click\", \"scroll\".\n\nInclude relevant category (e.g., \"cpu\", \"memory\") and query when searching.\n\nUse \"Add to List\" button clicks after selecting each part.\n\nEnd with a click on \"View List\" to get the list URL.",
+    "fetch": "Extract PC components from the HTML content and return a structured list of items with name, price, brand, and category.",
+    "filter": "Filter the list of items in HTML based on given constraints (e.g., brand: Intel, price < 500). Return only relevant matches.",
+    "summarize": "Summarize the key components and features found in the HTML content.",
+    "submit": "Based on the constraints, create and simulate a user configuration and return what would be submitted.",
+    "identify": "Identify and list core hardware needs (e.g. processor type, RAM, GPU) from the HTML snippet.",
+    "redirect": "Create a redirect URL based on constraints to point user to the correct filtered results page.",
+    "process": "Process the HTML content to: answer specific user questions (e.g., true/false), return element counts, or styled modifications for browser injection."
+  }
+}

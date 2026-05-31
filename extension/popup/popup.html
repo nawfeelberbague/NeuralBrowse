@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuralBrowse</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 400px;
+      min-height: 520px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d0d1a;
+      color: #e2e2f0;
+      position: relative;
+    }
+
+    /* ── Auth Screen ── */
+    #authScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 520px;
+      padding: 32px 24px;
+      background: radial-gradient(circle at top right, #1a1a3a, #0d0d1a);
+      text-align: center;
+    }
+    .auth-card {
+      width: 100%;
+      animation: fadeIn 0.6s ease-out;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .auth-logo-wrap {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-logo { 
+      font-size: 3.5rem; 
+      z-index: 2;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 2px solid rgba(99, 102, 241, 0.2);
+      border-radius: 50%;
+      animation: rotate 10s linear infinite;
+    }
+    .logo-ring::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      background: #6366f1;
+      border-radius: 50%;
+      box-shadow: 0 0 15px #6366f1;
+    }
+    @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .auth-title {
+      font-size: 1.8rem; font-weight: 800; margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff 0%, #a5a5e5 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .auth-sub { 
+      color: #8383b0; 
+      font-size: 0.9rem; 
+      line-height: 1.6; 
+      margin-bottom: 32px;
+      padding: 0 10px;
+    }
+    
+    #authActions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .primary-btn {
+      width: 100%; 
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff; border: none; padding: 14px; border-radius: 12px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+    }
+    .primary-btn:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+      background: linear-gradient(135deg, #6d70fb, #9b72ff);
+    }
+    .primary-btn:active { transform: translateY(0); }
+
+    .secondary-btn {
+      width: 100%; 
+      background: rgba(255, 255, 255, 0.05);
+      color: #a0a0c8; border: 1px solid rgba(255, 255, 255, 0.1); 
+      padding: 12px; border-radius: 12px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      transition: all .2s;
+    }
+    .secondary-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+    .manual-login {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .auth-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .auth-input:focus {
+      border-color: #6366f1;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      margin: 16px 0;
+      color: #4a4a6a;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .auth-divider span { padding: 0 12px; }
+
+    .waiting-area {
+      display: none; 
+      margin-top: 24px;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .loader {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(99, 102, 241, 0.2);
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .loader-text { color: #6b6b90; font-size: 0.85rem; font-weight: 500; }
+
+    /* ── Main App ── */
+    #mainApp { display: none; flex-direction: column; min-height: 520px; }
+
+    /* Header */
+    .app-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #13131f 0%, #1c1c2e 100%);
+      border-bottom: 1px solid #1e1e35;
+    }
+    .app-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1rem; }
+    .app-brand .logo { font-size: 1.3rem; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #ef4444;
+      transition: background .3s;
+    }
+    .status-dot.connected { background: #10b981; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .status-dot.disconnected { background: #ef4444; animation: pulse 1.5s infinite; }
+    #logoutBtn {
+      background: transparent; border: 1px solid #2a2a45; color: #9090b0;
+      padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;
+      transition: all .15s;
+    }
+    #logoutBtn:hover { border-color: #ef4444; color: #ef4444; }
+
+    /* ── Tab Bar ── */
+    .tab-bar {
+      display: flex; background: #11111e; border-bottom: 1px solid #1e1e35;
+    }
+    .tab-btn {
+      flex: 1; padding: 10px 4px; background: transparent; border: none;
+      color: #5c5c80; font-size: 0.78rem; font-weight: 500; cursor: pointer;
+      border-bottom: 2px solid transparent; transition: all .18s;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .tab-btn .ticon { font-size: 1.1rem; }
+    .tab-btn:hover { color: #a0a0c8; }
+    .tab-btn.active { color: #818cf8; border-bottom-color: #6366f1; }
+
+    /* ── Tab Panes ── */
+    .tab-pane { display: none; flex-direction: column; padding: 14px; gap: 12px; }
+    .tab-pane.active { display: flex; }
+
+    /* ── Cards (shared) ── */
+    .card {
+      background: #13131f; border: 1px solid #1e1e35; border-radius: 10px;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex; align-items: center; gap: 8px; padding: 11px 14px;
+      border-bottom: 1px solid #1e1e35;
+      font-size: 0.82rem; font-weight: 600; color: #c4c4e0;
+    }
+    .card-header .icon { font-size: 1rem; }
+    .card-body { padding: 12px 14px; }
+
+    /* ── ACTIONS TAB ── */
+    .actions-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .action-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      background: #1a1a2e; border: 1px solid #25254a; border-radius: 9px;
+      padding: 12px 8px; color: #c8c8e8; font-size: 0.78rem; font-weight: 500;
+      cursor: pointer; transition: all .18s;
+    }
+    .action-btn .aicon { font-size: 1.4rem; }
+    .action-btn:hover { background: #1f1f40; border-color: #6366f1; color: #818cf8; transform: translateY(-1px); }
+
+    .stat-row {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; text-align: center;
+    }
+    .stat-cell { background: #1a1a2e; border-radius: 8px; padding: 8px 4px; }
+    .stat-num { font-size: 1.2rem; font-weight: 700; color: #818cf8; }
+    .stat-lbl { font-size: 0.65rem; color: #5c5c80; margin-top: 2px; }
+
+    .prompt-row { display: flex; gap: 6px; }
+    .prompt-input {
+      flex: 1; background: #1a1a2e; border: 1px solid #25254a; border-radius: 8px;
+      padding: 9px 12px; color: #e2e2f0; font-size: 0.82rem; outline: none;
+      transition: border-color .18s;
+    }
+    .prompt-input:focus { border-color: #6366f1; }
+    .prompt-input::placeholder { color: #4a4a6a; }
+    .run-btn {
+      background: #6366f1; color: #fff; border: none; border-radius: 8px;
+      padding: 9px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      transition: all .18s; white-space: nowrap;
+    }
+    .run-btn:hover { background: #4f52d1; transform: translateY(-1px); }
+
+    .link-row { display: flex; gap: 6px; }
+    .link-btn {
+      flex: 1; text-align: center; background: #1a1a2e; border: 1px solid #25254a;
+      border-radius: 8px; padding: 9px 8px; color: #9090b0; font-size: 0.78rem;
+      text-decoration: none; cursor: pointer; transition: all .18s;
+    }
+    .link-btn:hover { border-color: #6366f1; color: #818cf8; }
+
+    /* ── RAG TAB ── */
+    .rag-input-row { display: flex; gap: 6px; }
+    .rag-input {
+      flex: 1; background: #1a1a2e; border: 1px solid #25254a; border-radius: 8px;
+      padding: 10px 12px; color: #e2e2f0; font-size: 0.82rem; outline: none;
+      transition: border-color .18s;
+    }
+    .rag-input:focus { border-color: #6366f1; }
+    .rag-input::placeholder { color: #4a4a6a; }
+    #rag-results {
+      margin-top: 8px; min-height: 40px;
+    }
+    .rag-empty { color: #4a4a6a; font-size: 0.8rem; text-align: center; padding: 12px 0; }
+    .rag-result-card {
+      background: #1a1a2e; border: 1px solid #25254a; border-radius: 8px;
+      padding: 12px; margin-top: 6px;
+    }
+    .rag-q { font-size: 0.75rem; color: #5c5c80; margin-bottom: 6px; }
+    .rag-answer { font-size: 0.83rem; color: #c8c8e8; line-height: 1.5; margin-bottom: 8px; }
+    .rag-conf {
+      display: inline-block; font-size: 0.7rem; padding: 2px 7px; border-radius: 10px;
+      background: #10b981; color: #fff; font-weight: 600;
+    }
+    .rag-conf.med { background: #f59e0b; }
+    .rag-conf.low { background: #ef4444; }
+    .rag-sources { margin-top: 8px; }
+    .rag-src { font-size: 0.73rem; color: #6b6b90; padding: 3px 0; border-top: 1px solid #1e1e35; }
+
+    /* Upload form */
+    .upload-field {
+      width: 100%; background: #1a1a2e; border: 1px solid #25254a; border-radius: 8px;
+      padding: 9px 12px; color: #e2e2f0; font-size: 0.82rem; outline: none;
+      margin-bottom: 8px; transition: border-color .18s;
+    }
+    .upload-field:focus { border-color: #6366f1; }
+    .upload-field::placeholder { color: #4a4a6a; }
+    textarea.upload-field { resize: vertical; min-height: 72px; }
+    .upload-actions { display: flex; gap: 6px; align-items: center; }
+    .file-lbl {
+      background: #1a1a2e; border: 1px solid #25254a; border-radius: 7px;
+      padding: 7px 10px; color: #7878a0; font-size: 0.75rem; cursor: pointer;
+      transition: all .18s; white-space: nowrap;
+    }
+    .file-lbl:hover { border-color: #6366f1; color: #818cf8; }
+
+    /* Docs list */
+    #docs-list { display: flex; flex-direction: column; gap: 5px; }
+    .doc-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #1a1a2e; border: 1px solid #1e1e35; border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .doc-title { font-size: 0.8rem; color: #c4c4e0; font-weight: 500; }
+    .doc-type { font-size: 0.68rem; color: #5c5c80; margin-top: 2px; }
+    .doc-del {
+      background: transparent; border: none; color: #4a4a6a; cursor: pointer;
+      font-size: 1rem; transition: color .15s; padding: 2px 4px;
+    }
+    .doc-del:hover { color: #ef4444; }
+
+    /* Fields section */
+    #fields-section { display: none; }
+    .field-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 0; border-bottom: 1px solid #1e1e35; font-size: 0.78rem;
+    }
+    .field-key { color: #818cf8; font-weight: 600; min-width: 90px; }
+    .field-val { color: #c8c8e8; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+
+    /* ── SETTINGS TAB ── */
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #1e1e35; font-size: 0.82rem;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-lbl { color: #a0a0c8; }
+    .setting-val { color: #6b6b90; font-size: 0.75rem; }
+    select.setting-sel {
+      background: #1a1a2e; border: 1px solid #25254a; border-radius: 6px;
+      color: #c4c4e0; font-size: 0.78rem; padding: 5px 8px; outline: none;
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      background: #1f1f40; border: 1px solid #3333ff33; color: #c8c8e8;
+      padding: 8px 16px; border-radius: 20px; font-size: 0.78rem; font-weight: 500;
+      pointer-events: none; opacity: 0; transition: opacity .25s;
+      white-space: nowrap; z-index: 9999;
+    }
+    #toast.show { opacity: 1; }
+    #toast.success { background: #064e3b; border-color: #10b98155; color: #6ee7b7; }
+    #toast.error   { background: #7f1d1d; border-color: #ef444455; color: #fca5a5; }
+
+    .spinner {
+      display: inline-block; width: 12px; height: 12px;
+      border: 2px solid rgba(99,102,241,.25); border-top-color: #6366f1;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- ── Auth Screen ── -->
+  <div id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo-wrap">
+        <div class="auth-logo">⬡</div>
+        <div class="logo-ring"></div>
+      </div>
+      <div class="auth-title">NeuralBrowse</div>
+      <p class="auth-sub">Connect to your AI dashboard to enable smart browsing, RAG search, and automation.</p>
+      
+      <div id="authActions">
+        <!-- Manual Login Form -->
+        <div class="manual-login">
+          <input type="email" id="loginEmail" placeholder="Email address" class="auth-input">
+          <input type="password" id="loginPassword" placeholder="Password" class="auth-input">
+          <button id="directLoginBtn" class="primary-btn">
+            <span class="btn-text">Sign In</span>
+          </button>
+        </div>
+
+        <div class="auth-divider">
+          <span>OR</span>
+        </div>
+
+        <button id="connectBtn" class="secondary-btn">
+          <span class="btn-icon">⚡</span>
+          <span class="btn-text">Sync with Dashboard Tab</span>
+        </button>
+        <button id="loginBtn" class="secondary-btn">Open Dashboard to Register</button>
+      </div>
+
+      <div id="waitingMsg" class="waiting-area">
+        <div class="loader"></div>
+        <p class="loader-text">Searching for active session...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main App ── -->
+  <div id="mainApp">
+
+    <!-- Header -->
+    <div class="app-header">
+      <div class="app-brand">
+        <span class="logo">⬡</span> NeuralBrowse
+      </div>
+      <div class="header-right">
+        <div class="status-dot disconnected" id="statusDot"></div>
+        <button id="logoutBtn">↩ Log out</button>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="actions">
+        <span class="ticon">⚡</span>Actions
+      </button>
+      <button class="tab-btn" data-tab="rag">
+        <span class="ticon">🤖</span>RAG / Docs
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <span class="ticon">⚙️</span>Settings
+      </button>
+    </div>
+
+    <!-- ══ ACTIONS PANE ══ -->
+    <div class="tab-pane active" id="pane-actions">
+
+      <!-- Stats -->
+      <div class="card">
+        <div class="card-body" style="padding:10px 12px">
+          <div class="stat-row">
+            <div class="stat-cell"><div class="stat-num" id="summaryCount">0</div><div class="stat-lbl">Summaries</div></div>
+            <div class="stat-cell"><div class="stat-num" id="highlightCount">0</div><div class="stat-lbl">Highlights</div></div>
+            <div class="stat-cell"><div class="stat-num" id="annotationCount">0</div><div class="stat-lbl">Annotations</div></div>
+            <div class="stat-cell"><div class="stat-num" id="translationCount">0</div><div class="stat-lbl">Translations</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <div class="card-header"><span class="icon">⚡</span> Quick Actions</div>
+        <div class="card-body">
+          <div class="actions-grid">
+            <button class="action-btn" id="summarizeBtn"><span class="aicon">📝</span>Summarize</button>
+            <button class="action-btn" id="explainBtn"><span class="aicon">💡</span>Explain</button>
+            <button class="action-btn" id="translateBtn"><span class="aicon">🌍</span>Translate</button>
+            <button class="action-btn" id="annotateBtn"><span class="aicon">🖊️</span>Annotate</button>
+            <button class="action-btn" id="highlightBtn"><span class="aicon">🎨</span>Highlight</button>
+            <button class="action-btn" id="savePdfBtn"><span class="aicon">📄</span>Export PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Prompt -->
+      <div class="card">
+        <div class="card-header"><span class="icon">✦</span> Custom Prompt</div>
+        <div class="card-body">
+          <div class="prompt-row">
+            <input class="prompt-input" id="customPrompt" type="text" placeholder="e.g. 'Extract all prices on this page'…">
+            <button class="run-btn" id="executeBtn">Run</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page tools -->
+      <div class="link-row">
+        <button class="link-btn" id="togglePanelBtn">🔲 Side Panel</button>
+        <a href="automation.html" class="link-btn">🤖 Automation</a>
+        <a href="profile.html" class="link-btn">👤 Profile</a>
+      </div>
+    </div>
+
+    <!-- ══ RAG PANE ══ -->
+    <div class="tab-pane" id="pane-rag">
+
+      <!-- Ask your Docs -->
+      <div class="card">
+        <div class="card-header"><span class="icon">🤖</span> Ask your Documents</div>
+        <div class="card-body">
+          <div class="rag-input-row">
+            <input class="rag-input" id="rag-query" type="text"
+              placeholder="e.g. 'What is my phone number?' or 'Fill my email'…">
+            <button class="run-btn" id="rag-submit">Ask</button>
+          </div>
+          <div id="rag-results">
+            <p class="rag-empty">Enter a query to search your documents.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Document -->
+      <div class="card">
+        <div class="card-header"><span class="icon">📄</span> Upload Document</div>
+        <div class="card-body">
+          <input class="upload-field" id="doc-title" type="text" placeholder="Document title (e.g. My CV)">
+          <textarea class="upload-field" id="doc-content" rows="3"
+            placeholder="Paste document content here (CV, cover letter, bio…)"></textarea>
+          <div class="upload-actions">
+            <label class="file-lbl" id="file-lbl">
+              📂 Load .txt
+              <input type="file" id="file-input" accept=".txt,.md,.csv" style="display:none">
+            </label>
+            <button class="run-btn" id="upload-btn" style="flex:1">Upload &amp; Extract</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extracted Fields -->
+      <div class="card" id="fields-section">
+        <div class="card-header"><span class="icon">🔑</span> Extracted Fields</div>
+        <div class="card-body" id="fields-body">
+          <p class="rag-empty">Fields appear after uploading a document.</p>
+        </div>
+      </div>
+
+      <!-- Saved Documents -->
+      <div class="card">
+        <div class="card-header"><span class="icon">📚</span> Saved Documents</div>
+        <div class="card-body" style="padding:8px 10px">
+          <div id="docs-list">
+            <p class="rag-empty">No documents uploaded yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS PANE ══ -->
+    <div class="tab-pane" id="pane-settings">
+      <div class="card">
+        <div class="card-header"><span class="icon">⚙️</span> Settings</div>
+        <div class="card-body">
+          <div class="setting-row">
+            <span class="setting-lbl">Language</span>
+            <select class="setting-sel" id="languageSelect">
+              <option value="en">English</option>
+              <option value="fr">French</option>
+              <option value="es">Spanish</option>
+              <option value="de">German</option>
+              <option value="ar">Arabic</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-lbl">Backend URL</span>
+            <span class="setting-val">localhost:8001</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-lbl">Extension version</span>
+            <span class="setting-val">1.0.0</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="icon">🔗</span> Quick Links</div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:6px">
+          <a href="profile.html" class="link-btn">👤 Profile &amp; Preferences</a>
+          <a href="automation.html" class="link-btn">🤖 Full Automation Dashboard</a>
+          <a href="http://localhost:8001" target="_blank" class="link-btn">🌐 Open Web Dashboard</a>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /mainApp -->
+
+  <div id="toast"></div>
+  <script src="popup-simple.js"></script>
+</body>
+</html>

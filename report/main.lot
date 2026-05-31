@@ -1,0 +1,17 @@
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Positionnement de NeuralBrowse face aux solutions existantes}}{19}{table.caption.7}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Permissions declarees dans le manifest.json de NeuralBrowse}}{23}{table.caption.9}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Comparaison des approches d'assistants IA dans le navigateur}}{24}{table.caption.10}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Besoins non-fonctionnels de NeuralBrowse}}{27}{table.caption.11}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Endpoints REST du backend NeuralBrowse (\texttt {backend/app.py})}}{29}{table.caption.13}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Les 9 handlers du TaskEngine et leur role}}{31}{table.caption.15}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Entrees du menu contextuel de NeuralBrowse}}{32}{table.caption.16}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Description des 9 tables SQLite de NeuralBrowse}}{34}{table.caption.18}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Stack technologique de NeuralBrowse}}{36}{table.caption.20}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Champs extraits automatiquement lors de l'upload d'un document}}{40}{table.caption.21}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

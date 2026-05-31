@@ -1,0 +1,202 @@
+% ============================================================
+%  RAPPORT DE PROJET DE FIN D'ÉTUDES — LATEX
+%  Autonomous LLM-based Web Agents
+%  ── Multi-file structure ──
+%    main.tex                  ← you are here (root)
+%    cover/cover.pdf           ← external PDF cover page (placeholder)
+%    frontmatter/
+%      dedication.tex
+%      remerciements.tex
+%      resume.tex
+%      acronymes.tex
+%    chapters/
+%      ch1_introduction.tex
+%      ch2_etat_art.tex
+%      ch3_analyse.tex
+%      ch4_architecture.tex
+%      ch5_implementation.tex
+%      ch6_evaluation.tex
+%      ch7_securite.tex
+%      ch8_conclusion.tex
+%    appendices/
+%      ann_db.tex
+%      ann_task_model.tex
+%      ann_archi.tex
+%      ann_prompts.tex
+%    bibliography.bib          ← (optional – used if switching to BibTeX)
+% ============================================================
+
+\documentclass[12pt, a4paper, twoside]{report}
+
+% ── Encodage & Langue ──────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{ae,aecompl}
+
+% ── Mise en page ───────────────────────────────────────────
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ── Typographie ────────────────────────────────────────────
+\usepackage{microtype}
+
+% ── Couleurs & Graphiques ──────────────────────────────────
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{primaryblue}{RGB}{0,62,126}
+\definecolor{accentblue}{RGB}{0,120,215}
+\definecolor{lightgray}{RGB}{245,245,245}
+\definecolor{codered}{RGB}{180,0,0}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.misc,arrows.meta,positioning,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ── Tableaux ───────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{colortbl}
+
+% ── Mathématiques ──────────────────────────────────────────
+\usepackage{amsmath,amssymb,amsfonts}
+
+% ── Code source ────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  backgroundcolor=\color{lightgray},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{accentblue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{codered},
+  breaklines=true,
+  frame=single,
+  framesep=4pt,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  showstringspaces=false,
+  captionpos=b,
+  tabsize=2,
+}
+\lstdefinelanguage{JavaScript}{
+  keywords={const,let,var,function,return,if,else,for,while,class,import,export,default,async,await,new,this,true,false,null,undefined},
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]',
+}
+
+% ── En-têtes & pieds de page ───────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\textcolor{primaryblue}{\textbf{PFE --- Agents Web LLM Autonomes}}}
+\fancyhead[RE,LO]{\small\itshape\leftmark}
+\fancyfoot[C]{\small\textcolor{gray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Titres de sections ─────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Huge\bfseries\color{primaryblue}}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{primaryblue}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{accentblue}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titlespacing*{\chapter}{0pt}{50pt}{40pt}
+
+% ── Liens ──────────────────────────────────────────────────
+\usepackage[colorlinks=true,linkcolor=primaryblue,citecolor=accentblue,urlcolor=accentblue,
+  pdftitle={Rapport PFE Agents Web LLM},pdfauthor={Etudiant PFE},bookmarks=true]{hyperref}
+
+% ── Biblio ─────────────────────────────────────────────────
+\usepackage[numbers,sort&compress]{natbib}
+\bibliographystyle{unsrtnat}
+
+% ── Utilitaires ────────────────────────────────────────────
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\usepackage{mdframed}
+% ── PDF include (for external cover page) ─────────────────
+\usepackage{pdfpages}
+
+% ── Custom boxes ───────────────────────────────────────────
+\newtcolorbox{infobox}[1][]{colback=accentblue!8,colframe=accentblue,fonttitle=\bfseries,breakable,#1}
+\newtcolorbox{warningbox}[1][]{colback=orange!8,colframe=orange!80!black,fonttitle=\bfseries,breakable,#1}
+\newtcolorbox{resultbox}[1][]{colback=green!8,colframe=green!60!black,fonttitle=\bfseries,breakable,#1}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% ── COVER PAGE (external PDF) ──────────────────────────────
+% Place your institutional cover page PDF at:
+%   cover/cover.pdf
+%
+% Option A – include as-is (1 page, no header/footer):
+%   \includepdf[pages=1,fitpaper=true]{cover/cover.pdf}
+%
+% Option B – scale to A4 and suppress headers on that page:
+%   \includepdf[pages=1,offset=0 0,noautoscale=false]{cover/cover.pdf}
+%
+% Uncomment ONE of the lines below once cover/cover.pdf exists:
+% \includepdf[pages=1,fitpaper=true]{cover/cover.pdf}
+%
+% ── FALLBACK: built-in TikZ cover (comment out when using PDF above) ──
+% \include{frontmatter/titlepage}
+
+\includepdf[pages=1,fitpaper=true]{cover/page_de_garde.pdf}
+
+
+% ── FRONT MATTER ───────────────────────────────────────────
+\include{frontmatter/dedication}
+\include{frontmatter/remerciements}
+\include{frontmatter/resume}
+
+% ── TABLE DES MATIÈRES ─────────────────────────────────────
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\addcontentsline{toc}{chapter}{Liste des figures}
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+\cleardoublepage
+
+\include{frontmatter/acronymes}
+
+% ── CHAPTERS ───────────────────────────────────────────────
+\include{chapters/ch1_introduction}
+\include{chapters/ch2_etat_art}
+\include{chapters/ch3_analyse}
+\include{chapters/ch4_architecture}
+\include{chapters/ch5_implementation}
+\include{chapters/ch6_evaluation}
+\include{chapters/ch7_securite}
+\include{chapters/ch8_conclusion}
+
+% ── BIBLIOGRAPHY ───────────────────────────────────────────
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Bibliographie}
+\include{frontmatter/bibliography}
+
+% ── APPENDICES ─────────────────────────────────────────────
+\appendix
+\include{appendices/ann_db}
+\include{appendices/ann_task_model}
+\include{appendices/ann_archi}
+\include{appendices/ann_prompts}
+
+\end{document}

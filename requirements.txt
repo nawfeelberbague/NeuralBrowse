@@ -1,0 +1,6 @@
+groq
+requests
+beautifulsoup4
+cloudscraper
+playwright
+python-dotenv

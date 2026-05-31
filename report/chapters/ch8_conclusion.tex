@@ -1,0 +1,47 @@
+% chapters/ch8_conclusion.tex
+% ============================================================
+%  CHAPITRE 8 -- CONCLUSION ET PERSPECTIVES
+% ============================================================
+\chapter{Conclusion et Perspectives}
+\label{chap:conclusion}
+
+\section{Bilan des Travaux}
+
+Ce projet a permis de concevoir, developper et tester \textbf{NeuralBrowse}, une extension de navigateur assistante basee sur l'IA. L'application repond a un besoin concret : offrir a l'utilisateur une aide intelligente directement dans son navigateur, sans changer ses habitudes de navigation. Voici un bilan synthetique des realisations :
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Extension Manifest V3 complete} : Content Script (2800+ lignes), Service Worker (409 lignes), popup et page d'authentification, interface React injectee via Shadow DOM, et 9 entrees de menu contextuel.
+  \item \textbf{Backend FastAPI robuste} : 1903 lignes de code Python, 25 endpoints REST couvrant l'authentification JWT/bcrypt, les 9 taches IA, la gestion de snapshots de pages, le RAG documentaire, l'automatisation de formulaires, et les annotations d'images.
+  \item \textbf{Modele de donnees structure} : 9 tables SQLite definies via SQLAlchemy ORM, couvrant l'ensemble des entites persistees (utilisateurs, resumes, effets de page, documents, mappings de champs, journaux d'automatisation, annotations d'images).
+  \item \textbf{Integration LLM via Groq} : le modele \texttt{llama3-70b-8192} est utilise pour toutes les taches IA avec une latence d'inference inferieure a 400\,ms, grace aux processeurs LPU de Groq.
+  \item \textbf{Systeme RAG fonctionnel} : upload de documents avec extraction automatique de champs (regex), scoring de pertinence lexical, et generation de reponses ancrees dans les documents de l'utilisateur.
+  \item Un taux de succes moyen de \textbf{89\%} sur l'ensemble des fonctionnalites testees, et une persistance de \textbf{100\%} des donnees apres redemarrage du navigateur.
+\end{itemize}
+
+\section{Limites Identifiees}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Dependance a l'API Groq :} Toutes les fonctionnalites IA necessitent une connexion Internet et une cle API valide. Un echec de l'API rend l'assistant inoperant.
+  \item \textbf{Base de donnees SQLite :} SQLite ne supporte pas bien la concurrence. Pour un deploiement multi-utilisateurs ou une mise en production, une migration vers PostgreSQL est necessaire.
+  \item \textbf{RAG lexical :} Le scoring de pertinence repose sur la correspondance de tokens, non sur la semantique. Des requetes en paraphrase ou avec synonymes peuvent manquer de pertinents documents.
+  \item \textbf{Remplissage de formulaires dynamiques :} Les formulaires en JavaScript pur (SPA React/Vue avec champs generes dynamiquement) sont partiellement pris en charge.
+  \item \textbf{CORS ouvert :} La configuration \texttt{allow\_origins=["*"]} est acceptable en developpement local mais constitue un risque de securite en production.
+  \item \textbf{Pas de chiffrement de la base :} Le fichier \texttt{ai\_assistant.db} contient des donnees personnelles en clair. Une solution de chiffrement au repos serait souhaitable.
+\end{itemize}
+
+\section{Perspectives d'Evolution}
+
+\begin{enumerate}[leftmargin=*,label=\textbf{P\arabic*.}]
+  \item \textbf{LLM local (Ollama) :} Integrer Ollama pour executer Llama3 ou Mistral en local, eliminant la dependance a une API externe et garantissant la confidentialite des donnees.
+  \item \textbf{RAG vectoriel :} Remplacer le scoring lexical par des embeddings semantiques (sentence-transformers) et une base vectorielle (FAISS ou ChromaDB) pour des requetes plus precises.
+  \item \textbf{Migration PostgreSQL :} Adopter PostgreSQL avec \texttt{pgvector} pour la scalabilite multi-utilisateurs et le stockage vectoriel natif.
+  \item \textbf{HTTPS en production :} Deployer le backend derriere Nginx avec un certificat Let's Encrypt, et restreindre le CORS aux origines connues.
+  \item \textbf{Rate limiting :} Ajouter un limiteur de debit (ex. \texttt{slowapi}) sur \texttt{/api/tasks} pour proteger le quota Groq par utilisateur.
+  \item \textbf{Support mobile :} Adapter l'extension pour Firefox Android et explorer une PWA complementaire pour les plateformes sans support d'extensions.
+  \item \textbf{Tableau de bord enrichi :} Ajouter des statistiques d'utilisation (nombre de resumes, traductions, annotations par periode) et des filtres de recherche dans l'historique.
+  \item \textbf{Gestion de PDF :} Integrer l'extraction de texte depuis des PDF uploades (via \texttt{pdfplumber} ou \texttt{pymupdf}) pour enrichir le module RAG.
+\end{enumerate}
+
+\begin{resultbox}[title=Synthese Finale]
+NeuralBrowse demontre qu'il est possible de construire, avec une architecture relativement legere (FastAPI + SQLite + Groq + Manifest V3), un assistant web IA complet et fonctionnel couvrant la quasi-totalite des besoins quotidiens d'un utilisateur : lecture intelligente, gestion de connaissances, automatisation de formulaires et sauvegarde d'images. Le projet constitue une base solide et extensible pour de futures iterations vers un assistant personnel plus autonome et semantiquement puissant.
+\end{resultbox}

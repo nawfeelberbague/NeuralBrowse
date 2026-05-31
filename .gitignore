@@ -1,0 +1,5 @@
+.idea
+myvenv/
+tools/__pycache__
+core/__pycache__
+report/__pycache__      

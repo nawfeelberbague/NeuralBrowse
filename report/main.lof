@@ -1,0 +1,27 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Evolution des LLM et positionnement du modele utilise dans NeuralBrowse}}{21}{figure.caption.8}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Diagramme des cas d'utilisation de NeuralBrowse}}{28}{figure.caption.12}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Architecture generale de NeuralBrowse (trois couches)}}{30}{figure.caption.14}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Diagramme Entite-Association de la base de donnees NeuralBrowse (9 tables)}}{33}{figure.caption.17}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Flux de sauvegarde et restauration des effets de page}}{35}{figure.caption.19}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Pipeline complet d'execution d'une tache IA dans NeuralBrowse}}{41}{figure.caption.22}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {A.1}{\ignorespaces Fonctionnalités principales de NeuralBrowse (résumé, traduction, annotation, RAG, automatisation).}}{45}{figure.A.1}%
+\contentsline {figure}{\numberline {A.2}{\ignorespaces Page d'accueil du tableau de bord web offrant une vue synthétique de l'activité.}}{45}{figure.A.2}%
+\contentsline {figure}{\numberline {A.3}{\ignorespaces Workflow général : du déclenchement d'une action utilisateur jusqu'à la réponse LLM.}}{46}{figure.A.3}%
+\contentsline {figure}{\numberline {A.4}{\ignorespaces Tableau de bord de l'extension (popup) avec actions rapides et état de connexion.}}{46}{figure.A.4}%
+\contentsline {figure}{\numberline {A.5}{\ignorespaces Ajout de l'extension dans Chrome via \emph {chrome://extensions} en mode développeur.}}{47}{figure.A.5}%
+\contentsline {figure}{\numberline {A.6}{\ignorespaces Explorateur d'images : visualisation et gestion des images sauvegardées depuis les pages web.}}{47}{figure.A.6}%
+\contentsline {figure}{\numberline {A.7}{\ignorespaces Page d'authentification de l'extension (connexion / inscription) avec gestion JWT.}}{47}{figure.A.7}%
+\contentsline {figure}{\numberline {A.8}{\ignorespaces Dessin en superposition (\emph {on-top drawing}) pour annoter librement une page web.}}{47}{figure.A.8}%
+\contentsline {figure}{\numberline {A.9}{\ignorespaces Vue d'ensemble de l'architecture : extension, backend FastAPI, SQLite et Groq LLM.}}{48}{figure.A.9}%
+\contentsline {figure}{\numberline {A.10}{\ignorespaces Effets visuels appliqués à une page (colorisation, surlignage, mode sombre).}}{48}{figure.A.10}%
+\contentsline {figure}{\numberline {A.11}{\ignorespaces Module d'automatisation RAG : remplissage de formulaires à partir de documents personnels.}}{48}{figure.A.11}%
+\contentsline {figure}{\numberline {A.12}{\ignorespaces Interface RAG intégrée à l'extension pour interroger des documents depuis une page web.}}{48}{figure.A.12}%
+\contentsline {figure}{\numberline {A.13}{\ignorespaces Fonctionnalité RAG complète : upload, indexation, requête et réponse ancrée dans le document.}}{49}{figure.A.13}%
+\contentsline {figure}{\numberline {A.14}{\ignorespaces Mappage des champs de formulaire lors de l'automatisation RAG.}}{49}{figure.A.14}%

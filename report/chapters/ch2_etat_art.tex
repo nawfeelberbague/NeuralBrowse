@@ -1,0 +1,142 @@
+% chapters/ch2_etat_art.tex
+% ============================================================
+%  CHAPITRE 2 -- ETAT DE L'ART
+% ============================================================
+\chapter{Etat de l'Art}
+\label{chap:etat_art}
+
+\section{Les Modeles de Langage de Grande Taille (LLM)}
+
+\subsection{Evolution et capacites}
+
+Les LLM ont connu une evolution rapide depuis l'introduction de l'architecture Transformer \cite{vaswani2017attention}. La pre-formation sur de grands corpus textuels a permis d'obtenir des modeles capables de comprehension et de generation de texte de haute qualite. L'ajout de techniques d'alignement (RLHF, instruction-tuning) a rendu ces modeles directement utilisables via des prompts en langage naturel.
+
+Dans le cadre de NeuralBrowse, le choix s'est porte sur le modele \textbf{Llama3-70b-8192} accessible via la plateforme \textbf{Groq}. Ce choix est motive par deux facteurs cles :
+
+\begin{itemize}
+  \item \textbf{Vitesse d'inference :} Groq utilise des processeurs LPU (\textit{Language Processing Unit}) dedies qui atteignent plusieurs centaines de tokens par seconde, bien au-dela des GPU classiques. Cela rend les interactions quasi-temps-reel pour l'utilisateur.
+  \item \textbf{Modele open-weight :} Llama3-70B offre d'excellentes performances de comprehension et de generation, comparables aux modeles commerciaux, tout en restant accessible via une API gratuite.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=1.2cm,
+  box/.style={rectangle,rounded corners=5pt,draw=primaryblue,fill=accentblue!10,
+    minimum width=3cm,minimum height=1.2cm,align=center,font=\small\bfseries},
+  chosen/.style={rectangle,rounded corners=5pt,draw=softgreen,fill=softgreen!15,
+    minimum width=3cm,minimum height=1.2cm,align=center,font=\small\bfseries,
+    drop shadow}
+]
+\node[box]    (gpt3)    at (0,0)    {GPT-3\\{\footnotesize 2020 -- 175B}};
+\node[box]    (instruct) at (3.5,0) {InstructGPT\\{\footnotesize 2022 -- RLHF}};
+\node[box]    (gpt4)    at (7,0)    {GPT-4\\{\footnotesize 2023 -- Multimodal}};
+\node[chosen] (llama3)  at (10.5,0) {Llama3-70B\\{\footnotesize Groq -- LPU}};
+\node[box]    (gemini)  at (14,0)   {Gemini\\{\footnotesize 2024 -- Google}};
+
+\foreach \a/\b in {gpt3/instruct,instruct/gpt4,gpt4/llama3,llama3/gemini}
+  \draw[-{Stealth},thick,primaryblue] (\a)--(\b);
+
+\node[below=0.4cm of gpt3,  font=\tiny\color{gray}] {Autocompletion};
+\node[below=0.4cm of instruct,font=\tiny\color{gray}] {Suivi d'instruction};
+\node[below=0.4cm of gpt4,  font=\tiny\color{gray}] {Raisonnement};
+\node[below=0.4cm of llama3,font=\small\bfseries\color{softgreen}] {\checkmark Utilise dans NeuralBrowse};
+\end{tikzpicture}%
+}
+\caption{Evolution des LLM et positionnement du modele utilise dans NeuralBrowse}
+\label{fig:llm_evolution}
+\end{figure}
+
+\subsection{Extraction d'intention par LLM}
+
+Une technique cle utilisee dans NeuralBrowse est l'\textbf{extraction d'intention} : le LLM recoit un prompt utilisateur en langage naturel et retourne un objet JSON structure decrivant l'action a realiser (\textit{intent}) et ses parametres (\textit{constraints}). Cette approche s'appuie sur des methodes de raisonnement et d'action comme \textit{Chain-of-Thought} \cite{wei2022cot} et \textit{ReAct} \cite{yao2023react}, permettant au modele de decomposer une commande complexe en etapes logiques.
+
+\section{Retrieval-Augmented Generation (RAG)}
+
+\subsection{Principe}
+
+La generation augmentee par recuperation (RAG) \cite{lewis2020rag} est une technique qui consiste a enrichir le contexte d'un LLM avec des documents pertinents recuperes dynamiquement, plutot que de se fier uniquement a la memoire parametrique du modele. Le flux standard est le suivant :
+
+\begin{enumerate}
+  \item L'utilisateur pose une question en langage naturel.
+  \item Le systeme calcule un score de pertinence entre la question et chaque document disponible.
+  \item Les $k$ documents les plus pertinents sont injectes dans le contexte du LLM.
+  \item Le LLM genere une reponse ancree dans ces documents.
+\end{enumerate}
+
+\subsection{Implementation dans NeuralBrowse}
+
+NeuralBrowse implemente un pipeline RAG leger, sans base vectorielle externe, directement en Python. Le scoring de pertinence est calcule par correspondance de tokens entre la requete et le contenu des documents. Les trois documents les plus pertinents sont passes au LLM pour generer la reponse. Cette architecture est intentionnellement simple pour faciliter le deploiement sans dependance a des services tiers (Pinecone, Weaviate, etc.).
+
+Ce systeme RAG sert deux finalites dans l'application :
+\begin{itemize}
+  \item \textbf{Requetes documentaires :} L'utilisateur interroge ses propres documents (CV, fiches, notes) en langage naturel via le tableau de bord ou l'extension.
+  \item \textbf{Remplissage de formulaires :} Les informations extraites des documents (nom, email, adresse, telephone, experience) alimentent automatiquement les champs de formulaires detectes sur n'importe quelle page web.
+\end{itemize}
+
+\section{Extensions de Navigateur : Manifest V3}
+
+\subsection{Architecture Manifest V3}
+
+Le standard \textbf{Manifest V3} (MV3), adopte par Google Chrome depuis 2023 et supporte par Edge et Firefox, redefinit l'architecture des extensions navigateur autour de trois composants principaux :
+
+\begin{itemize}
+  \item \textbf{Service Worker} (remplace le Background Page persistant de MV2) : script evenementiel qui s'endort entre les interactions et se reveille sur evenement (message, clic menu contextuel, navigation).
+  \item \textbf{Content Script} : script injecte dans chaque onglet du navigateur, s'executant dans le contexte de la page mais isole par un sandbox JavaScript. Il peut lire et modifier le DOM.
+  \item \textbf{Extension Popup} : interface HTML/CSS/JS affichee au clic sur l'icone de l'extension dans la barre du navigateur.
+\end{itemize}
+
+MV3 impose une \textbf{politique de securite du contenu} (CSP) stricte : aucun code distant ne peut etre execute, et toute communication reseau depuis un content script doit passer par le Service Worker (via \texttt{chrome.runtime.sendMessage}) afin de contourner les restrictions CORS imposees par les pages visitees.
+
+\begin{table}[H]
+\centering
+\caption{Permissions declarees dans le manifest.json de NeuralBrowse}
+\label{tab:permissions}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Permission} & \textbf{Usage dans NeuralBrowse} \\
+\midrule
+\texttt{activeTab}    & Acces au contenu de l'onglet actif lors d'une interaction utilisateur \\
+\texttt{storage}      & Stockage local du token JWT et des preferences utilisateur \\
+\texttt{scripting}    & Injection dynamique de scripts dans les onglets \\
+\texttt{tabs}         & Lecture de l'URL et envoi de messages aux onglets \\
+\texttt{contextMenus} & Creation des 9 entrees du menu contextuel \\
+\texttt{webNavigation}& Detection de la navigation pour re-appliquer les effets sauvegardes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Communication Content Script -- Service Worker -- Backend}
+
+Un point technique central de MV3 est que le Content Script ne peut pas directement appeler l'API backend (restrictions CORS). NeuralBrowse resout cela en routant tous les appels API via le Service Worker :
+
+\begin{enumerate}
+  \item Le Content Script envoie un message de type \texttt{API\_REQUEST} au Service Worker.
+  \item Le Service Worker effectue le \texttt{fetch()} vers \texttt{http://localhost:8001} avec le token JWT.
+  \item La reponse est retournee au Content Script via \texttt{sendResponse}.
+\end{enumerate}
+
+\section{Interfaces IA Assistantes dans le Navigateur}
+
+Les assistants IA integres au navigateur constituent un domaine emergent, avec des travaux recents explorant l'utilisation de modeles multimodaux et de planification pour naviguer de maniere autonome \cite{gur2024webagent, he2024webvoyager}. On distingue plusieurs approches :
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des approches d'assistants IA dans le navigateur}
+\label{tab:benchmark}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{LXXX}
+\toprule
+\rowcolor{primaryblue!12}
+\textbf{Approche} & \textbf{Fonctionnement} & \textbf{Limitations} & \textbf{NeuralBrowse} \\
+\midrule
+Extensions de capture (Clipper) & Sauvegarde statique de pages & Pas d'IA, pas de modification & Modification live du DOM \\
+Bookmarklets LLM & Injection JS ponctuelle & Pas de persistance, pas d'auth & Persistance SQLite + auth JWT \\
+Assistants cloud (Copilot, etc.) & IA distante sans contexte local & Pas d'acces aux docs perso & RAG sur documents locaux \\
+\rowcolor{green!10}
+\textbf{NeuralBrowse} & Extension MV3 + FastAPI + Groq & SQLite (mono-processus) & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
